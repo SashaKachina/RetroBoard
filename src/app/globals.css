@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    --background: 120 25% 98%;
+    --foreground: 221 35% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 221 35% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 221 35% 14%;
+    --primary: 197 55% 33%;
+    --primary-foreground: 120 20% 98%;
+    --secondary: 152 28% 92%;
+    --secondary-foreground: 221 35% 16%;
+    --muted: 216 24% 93%;
+    --muted-foreground: 218 17% 39%;
+    --accent: 43 65% 90%;
+    --accent-foreground: 41 38% 20%;
+    --destructive: 0 70% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 214 24% 86%;
+    --input: 214 24% 88%;
+    --ring: 197 55% 42%;
+  }
+
+  .dark {
+    --background: 221 31% 12%;
+    --foreground: 120 20% 96%;
+    --card: 221 28% 16%;
+    --card-foreground: 120 20% 96%;
+    --popover: 221 28% 16%;
+    --popover-foreground: 120 20% 96%;
+    --primary: 196 58% 61%;
+    --primary-foreground: 221 31% 12%;
+    --secondary: 220 23% 23%;
+    --secondary-foreground: 120 20% 94%;
+    --muted: 220 23% 23%;
+    --muted-foreground: 217 18% 70%;
+    --accent: 42 43% 27%;
+    --accent-foreground: 43 65% 90%;
+    --destructive: 0 66% 53%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 22% 28%;
+    --input: 220 22% 26%;
+    --ring: 196 58% 61%;
+  }
+
+  .qa-report-theme {
+    --radius: 0.5rem;
+    --background: 120 25% 98%;
+    --foreground: 221 35% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 221 35% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 221 35% 14%;
+    --primary: 197 55% 33%;
+    --primary-foreground: 120 20% 98%;
+    --secondary: 152 28% 92%;
+    --secondary-foreground: 221 35% 16%;
+    --muted: 216 24% 93%;
+    --muted-foreground: 218 17% 39%;
+    --accent: 43 65% 90%;
+    --accent-foreground: 41 38% 20%;
+    --destructive: 0 70% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 214 24% 86%;
+    --input: 214 24% 88%;
+    --ring: 197 55% 42%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  .ph-no-capture {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}

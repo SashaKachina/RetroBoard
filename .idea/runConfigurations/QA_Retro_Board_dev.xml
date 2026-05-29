@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration name="QA Retro Board dev" type="NodeJSConfigurationType" factoryName="Node.js" path-to-js-file="$PROJECT_DIR$/scripts/idea-dev.mjs" path-to-node="/Applications/Codex.app/Contents/Resources/node" working-dir="$PROJECT_DIR$">
+    <method v="2" />
+  </configuration>
+</component>

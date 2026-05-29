@@ -1,0 +1,12 @@
+.next
+node_modules
+coverage
+data
+allure-report
+allure-results
+playwright-report
+test-results
+*.tsbuildinfo
+pnpm-lock.yaml
+package-lock.json
+yarn.lock

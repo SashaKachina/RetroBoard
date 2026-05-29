@@ -1,0 +1,13 @@
+.next
+node_modules
+coverage
+.env
+.env.local
+.env.*.local
+data
+data/e2e
+*.tsbuildinfo
+playwright-report
+test-results
+allure-results
+allure-report
