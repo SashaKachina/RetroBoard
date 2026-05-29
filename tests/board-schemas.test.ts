@@ -8,10 +8,8 @@ import {
   createCardSchema,
   deleteCardSchema,
   exportResultSchema,
-  feedbackResponseSchema,
   plaintextBoardTitleSchema,
   plaintextCardTextSchema,
-  plaintextFeedbackResponseSchema,
   timerActionSchema,
 } from "@/features/board/model/schemas";
 import {
@@ -65,14 +63,6 @@ describe("board API schemas", () => {
     assert.equal(
       plaintextCardTextSchema.parse("  Keep this practice  "),
       "Keep this practice",
-    );
-    assert.equal(
-      plaintextFeedbackResponseSchema.safeParse({
-        answers: {
-          useful: "x".repeat(3001),
-        },
-      }).success,
-      false,
     );
   });
 
@@ -243,42 +233,6 @@ describe("board API schemas", () => {
     assert.equal(
       musicActionSchema.safeParse({ action: "stop", trackId: "music_1" })
         .success,
-      false,
-    );
-  });
-
-  it("validates encrypted feedback response payload", () => {
-    const response = encryptedPayload("feedback");
-
-    assert.deepEqual(
-      feedbackResponseSchema.parse({
-        formId: "form_1",
-        response,
-      }),
-      {
-        formId: "form_1",
-        response: JSON.stringify(response),
-      },
-    );
-    assert.equal(
-      feedbackResponseSchema.safeParse({
-        formId: "",
-        response,
-      }).success,
-      false,
-    );
-    assert.equal(
-      feedbackResponseSchema.safeParse({
-        formId: "form_1",
-        answers: {},
-      }).success,
-      false,
-    );
-    assert.equal(
-      feedbackResponseSchema.safeParse({
-        formId: "form_1",
-        response: "plaintext",
-      }).success,
       false,
     );
   });

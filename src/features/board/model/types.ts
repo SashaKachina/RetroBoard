@@ -1,3 +1,4 @@
+import { messages } from "@/shared/messages";
 import type {
   MusicPlaybackState,
   MusicTrack,
@@ -18,13 +19,6 @@ export type TimerAction = "start" | "pause" | "resume" | "reset" | "complete";
 export type ExportFormat = "pdf" | "png";
 
 export type ExportStatus = "started" | "completed" | "failed";
-
-type FeedbackFieldKey =
-  | "useful"
-  | "uncomfortable"
-  | "problems"
-  | "improvements"
-  | "rating";
 
 export type BoardSettings = {
   templateType: "qa_retro_default";
@@ -49,7 +43,6 @@ export type Board = {
   settings: BoardSettings;
   timerState: TimerState;
   musicState: MusicPlaybackState;
-  feedbackFormId?: string;
   completedAt?: string;
   exported: boolean;
 };
@@ -65,29 +58,11 @@ export type RetroCard = {
   order: number;
 };
 
-export type FeedbackField = {
-  key: FeedbackFieldKey;
-  label: string;
-  type: "textarea" | "rating";
-  required: boolean;
-};
-
-export type FeedbackForm = {
-  id: string;
-  boardId: string;
-  title: string;
-  isAnonymous: boolean;
-  createdAt: string;
-  fields: FeedbackField[];
-};
-
 export type BoardAggregate = {
   board: Board;
   cards: RetroCard[];
   musicTracks: MusicTrack[];
-  feedbackForm?: FeedbackForm;
   participantsCount: number;
-  feedbackSubmissionsCount: number;
 };
 
 export const COLUMN_META: Record<
@@ -98,54 +73,9 @@ export const COLUMN_META: Record<
     description: string;
   }
 > = {
-  good: {
-    title: "Что было хорошо",
-    shortTitle: "Хорошо",
-    description: "Практики, решения и моменты, которые стоит сохранить.",
-  },
-  bad: {
-    title: "Что было плохо",
-    shortTitle: "Плохо",
-    description: "Боли, блокеры и повторяющиеся проблемы в QA-процессе.",
-  },
-  improvement: {
-    title: "Что будем делать, чтобы улучшить ситуацию",
-    shortTitle: "Улучшения",
-    description: "Конкретные действия, эксперименты и договоренности.",
-  },
+  good: messages.columns.good,
+  bad: messages.columns.bad,
+  improvement: messages.columns.improvement,
 };
 
 export const DEFAULT_TIMER_SECONDS = 10 * 60;
-
-export const DEFAULT_FEEDBACK_FIELDS: FeedbackField[] = [
-  {
-    key: "useful",
-    label: "Что было полезно?",
-    type: "textarea",
-    required: false,
-  },
-  {
-    key: "uncomfortable",
-    label: "Что было неудобно?",
-    type: "textarea",
-    required: false,
-  },
-  {
-    key: "problems",
-    label: "Какие проблемы стоит обсудить?",
-    type: "textarea",
-    required: false,
-  },
-  {
-    key: "improvements",
-    label: "Какие улучшения предлагаешь?",
-    type: "textarea",
-    required: false,
-  },
-  {
-    key: "rating",
-    label: "Оценка ретро",
-    type: "rating",
-    required: false,
-  },
-];

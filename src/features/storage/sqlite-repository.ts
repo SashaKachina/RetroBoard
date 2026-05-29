@@ -5,15 +5,11 @@ import type {
   BoardColumn,
   BoardSettings,
   BoardStatus,
-  FeedbackForm,
   ParticipantRole,
   RetroCard,
   TimerState,
 } from "@/features/board/model/types";
-import {
-  DEFAULT_FEEDBACK_FIELDS,
-  DEFAULT_TIMER_SECONDS,
-} from "@/features/board/model/types";
+import { DEFAULT_TIMER_SECONDS } from "@/features/board/model/types";
 import { parseEncryptedPayload } from "@/features/board/model/encryption";
 import {
   DEFAULT_MUSIC_PLAYBACK_STATE,
@@ -26,7 +22,6 @@ import {
 import type {
   CreateBoardInput,
   CreateCardInput,
-  CreateFeedbackResponseInput,
   CreateMusicTrackInput,
   DeleteCardInput,
   MoveCardInput,
@@ -41,17 +36,16 @@ import type {
 import {
   mapBoardRow,
   mapCardRow,
-  mapFeedbackFormRow,
   mapMusicTrackRow,
   parseJson,
   type BoardRow,
   type CardRow,
   type CountRow,
-  type FeedbackFormRow,
   type MaxOrderRow,
   type MusicTrackRow,
 } from "@/features/storage/sqlite-mappers";
 import { AppError, normalizeError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 import { generateId } from "@/shared/lib/utils";
 
 type ParticipantLookupRow = {
@@ -109,7 +103,7 @@ export class SqliteRetroRepository implements RetroRepository {
       const board = this.getBoard(boardId);
 
       if (!board) {
-        throw new AppError("Board was not found.", 404, "board");
+        throw new AppError(messages.errors.boardNotFound, 404, "board");
       }
 
       if (board.status === "completed") {
@@ -264,7 +258,7 @@ export class SqliteRetroRepository implements RetroRepository {
           : DEFAULT_MUSIC_PLAYBACK_STATE;
 
       if (input.action === "play" && !this.getMusicTrackById(input.trackId)) {
-        throw new AppError("Music track was not found.", 404, "music");
+        throw new AppError(messages.errors.musicTrackNotFound, 404, "music");
       }
 
       getDatabase()
@@ -275,88 +269,6 @@ export class SqliteRetroRepository implements RetroRepository {
 
       return this.requireAggregate(input.boardId);
     });
-  }
-
-  upsertFeedbackForm(boardId: string): BoardAggregate {
-    return this.withWriteStorageErrors(
-      "write",
-      "feedback_form",
-      boardId,
-      () => {
-        this.requireWritableBoard(boardId);
-
-        const existing = this.getFeedbackForm(boardId);
-        if (existing) {
-          return this.requireAggregate(boardId);
-        }
-
-        const now = new Date().toISOString();
-        const formId = generateId("form");
-
-        getDatabase()
-          .prepare(
-            `INSERT INTO feedback_forms (
-            id, board_id, title, is_anonymous, created_at, fields_json
-          ) VALUES (?, ?, ?, ?, ?, ?)`,
-          )
-          .run(
-            formId,
-            boardId,
-            "Feedback по QA Retro",
-            1,
-            now,
-            JSON.stringify(DEFAULT_FEEDBACK_FIELDS),
-          );
-
-        getDatabase()
-          .prepare(
-            "UPDATE boards SET feedback_form_id = ?, updated_at = ? WHERE id = ?",
-          )
-          .run(formId, now, boardId);
-
-        return this.requireAggregate(boardId);
-      },
-    );
-  }
-
-  createFeedbackResponse(input: CreateFeedbackResponseInput): BoardAggregate {
-    return this.withWriteStorageErrors(
-      "write",
-      "feedback_form",
-      input.boardId,
-      () => {
-        this.requireWritableBoard(input.boardId);
-        const form = this.getFeedbackForm(input.boardId);
-
-        if (!form || form.id !== input.formId) {
-          throw new AppError(
-            "Feedback form was not found.",
-            404,
-            "feedback_form",
-          );
-        }
-
-        const now = new Date().toISOString();
-
-        getDatabase()
-          .prepare(
-            `INSERT INTO feedback_responses (
-            id, form_id, board_id, created_at, answers_json, rating
-          ) VALUES (?, ?, ?, ?, ?, ?)`,
-          )
-          .run(
-            generateId("response"),
-            input.formId,
-            input.boardId,
-            now,
-            input.response,
-            null,
-          );
-
-        this.touchBoard(input.boardId, now);
-        return this.requireAggregate(input.boardId);
-      },
-    );
   }
 
   upsertParticipant(input: UpsertParticipantInput): BoardAggregate {
@@ -370,7 +282,7 @@ export class SqliteRetroRepository implements RetroRepository {
         const board = this.getBoard(input.boardId);
 
         if (!board) {
-          throw new AppError("Board was not found.", 404, "board");
+          throw new AppError(messages.errors.boardNotFound, 404, "board");
         }
 
         if (board.status === "completed") {
@@ -524,7 +436,7 @@ export class SqliteRetroRepository implements RetroRepository {
       const existing = this.getMusicTrackById(input.trackId);
 
       if (!existing) {
-        throw new AppError("Music track was not found.", 404, "music");
+        throw new AppError(messages.errors.musicTrackNotFound, 404, "music");
       }
 
       const now = new Date().toISOString();
@@ -552,13 +464,8 @@ export class SqliteRetroRepository implements RetroRepository {
       board,
       cards: this.getCards(boardId),
       musicTracks: this.getMusicTracks(),
-      feedbackForm: this.getFeedbackForm(boardId) ?? undefined,
       participantsCount: this.getCount(
         "SELECT COUNT(*) as count FROM participants WHERE board_id = ?",
-        boardId,
-      ),
-      feedbackSubmissionsCount: this.getCount(
-        "SELECT COUNT(*) as count FROM feedback_responses WHERE board_id = ?",
         boardId,
       ),
     };
@@ -568,7 +475,7 @@ export class SqliteRetroRepository implements RetroRepository {
     const aggregate = this.readAggregate(boardId);
 
     if (!aggregate) {
-      throw new AppError("Board was not found.", 404, "board");
+      throw new AppError(messages.errors.boardNotFound, 404, "board");
     }
 
     return aggregate;
@@ -613,18 +520,6 @@ export class SqliteRetroRepository implements RetroRepository {
     return rows.map(mapCardRow);
   }
 
-  private getFeedbackForm(boardId: string): FeedbackForm | null {
-    const row = getDatabase()
-      .prepare("SELECT * FROM feedback_forms WHERE board_id = ?")
-      .get(boardId) as FeedbackFormRow | undefined;
-
-    if (!row) {
-      return null;
-    }
-
-    return mapFeedbackFormRow(row);
-  }
-
   private getMusicTracks(): MusicTrack[] {
     const rows = getDatabase()
       .prepare("SELECT * FROM music_tracks ORDER BY title, created_at")
@@ -645,7 +540,7 @@ export class SqliteRetroRepository implements RetroRepository {
     const track = this.getMusicTrackById(trackId);
 
     if (!track) {
-      throw new AppError("Music track was not found.", 404, "music");
+      throw new AppError(messages.errors.musicTrackNotFound, 404, "music");
     }
 
     return track;
@@ -657,11 +552,11 @@ export class SqliteRetroRepository implements RetroRepository {
       .get(boardId) as { status: BoardStatus; timer_json: string } | undefined;
 
     if (!row) {
-      throw new AppError("Board was not found.", 404, "board");
+      throw new AppError(messages.errors.boardNotFound, 404, "board");
     }
 
     if (row.status === "completed") {
-      throw new AppError("Completed retro is read-only.", 409, "board");
+      throw new AppError(messages.errors.completedReadOnly, 409, "board");
     }
 
     return parseJson<TimerState>(row.timer_json, {
@@ -714,7 +609,7 @@ export class SqliteRetroRepository implements RetroRepository {
       .get(boardId, cardId) as CardRow | undefined;
 
     if (!row) {
-      throw new AppError("Card was not found.", 404, "board");
+      throw new AppError(messages.errors.cardNotFound, 404, "board");
     }
 
     this.requireEncryptedStorageValue(row.text);
@@ -729,7 +624,7 @@ export class SqliteRetroRepository implements RetroRepository {
       .get(boardId) as { id: string } | undefined;
 
     if (!row) {
-      throw new AppError("Board was not found.", 404, "board");
+      throw new AppError(messages.errors.boardNotFound, 404, "board");
     }
   }
 
@@ -737,11 +632,11 @@ export class SqliteRetroRepository implements RetroRepository {
     const board = this.getBoard(boardId);
 
     if (!board) {
-      throw new AppError("Board was not found.", 404, "board");
+      throw new AppError(messages.errors.boardNotFound, 404, "board");
     }
 
     if (board.status === "completed") {
-      throw new AppError("Completed retro is read-only.", 409, "board");
+      throw new AppError(messages.errors.completedReadOnly, 409, "board");
     }
   }
 
@@ -764,7 +659,7 @@ export class SqliteRetroRepository implements RetroRepository {
     try {
       parseEncryptedPayload(value);
     } catch {
-      throw new AppError("Encrypted board data is invalid.", 500, "storage");
+      throw new AppError(messages.errors.encryptedBoardInvalid, 500, "storage");
     }
   }
 
@@ -781,20 +676,32 @@ export class SqliteRetroRepository implements RetroRepository {
 
   private withTransaction<T>(callback: () => T) {
     const database = getDatabase();
+    const maxAttempts = 3;
 
-    database.exec("BEGIN IMMEDIATE");
-    try {
-      const result = callback();
-      database.exec("COMMIT");
-      return result;
-    } catch (error) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      database.exec("BEGIN IMMEDIATE");
+
       try {
-        database.exec("ROLLBACK");
-      } catch {
-        // Preserve the original storage error.
+        const result = callback();
+        database.exec("COMMIT");
+        return result;
+      } catch (error) {
+        try {
+          database.exec("ROLLBACK");
+        } catch {
+          // Preserve the original storage error.
+        }
+
+        if (isSqliteBusyError(error) && attempt < maxAttempts) {
+          sleepSqliteRetry(attempt);
+          continue;
+        }
+
+        throw error;
       }
-      throw error;
     }
+
+    throw new AppError("Storage transaction failed after retries.", 500, "storage");
   }
 
   private withStorageErrors<T>(
@@ -824,4 +731,26 @@ function normalizeParticipantDisplayName(input: UpsertParticipantInput) {
   return input.displayName === undefined
     ? undefined
     : input.displayName || null;
+}
+
+function isSqliteBusyError(error: unknown) {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("sqlite_busy") ||
+    message.includes("database is locked") ||
+    message.includes("database is busy")
+  );
+}
+
+function sleepSqliteRetry(attempt: number) {
+  const delayMs = 40 * attempt + Math.floor(Math.random() * 40);
+  const deadline = Date.now() + delayMs;
+
+  while (Date.now() < deadline) {
+    // Busy-wait keeps retry timing deterministic in Node without extra deps.
+  }
 }

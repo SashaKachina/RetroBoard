@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { DeleteCardDialog } from "@/features/cards/components/delete-card-dialog";
 import { EditCardDialog } from "@/features/cards/components/edit-card-dialog";
 import { RetroCardActions } from "@/features/cards/components/retro-card-actions";
 import type { BoardColumn, RetroCard } from "@/features/board/model/types";
 import { formatDateTime } from "@/shared/lib/utils";
+import { messages } from "@/shared/messages";
 
 type RetroCardItemProps = {
   card: RetroCard;
@@ -31,33 +31,29 @@ export function RetroCardItem({
   const [deleteOpen, setDeleteOpen] = React.useState(false);
 
   return (
-    <Card
-      className="group bg-background transition-colors hover:border-primary/40"
+    <article
+      className="group relative rounded-2xl border border-border/50 bg-card px-4 py-3 shadow-soft transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-panel"
       data-testid={`retro-card-${card.id}`}
     >
-      <CardContent className="p-3">
-        <div className="flex items-start gap-3">
-          <p className="ph-no-capture min-w-0 flex-1 whitespace-pre-wrap text-sm leading-6">
-            {card.text}
-          </p>
-          <RetroCardActions
-            card={card}
-            disabled={disabled}
-            onEdit={() => setEditOpen(true)}
-            onDelete={() => setDeleteOpen(true)}
-            onMove={onMove}
-          />
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="ph-no-capture">
-            {card.authorName || "Автор не указан"}
-          </span>
-          <span>·</span>
-          <time dateTime={card.createdAt}>
-            {formatDateTime(card.createdAt)}
-          </time>
-        </div>
-      </CardContent>
+      <div className="flex items-start gap-3">
+        <p className="ph-no-capture min-w-0 flex-1 break-words whitespace-pre-wrap text-[14px] leading-6 text-foreground/90 [overflow-wrap:anywhere]">
+          {card.text}
+        </p>
+        <RetroCardActions
+          card={card}
+          disabled={disabled}
+          onEdit={() => setEditOpen(true)}
+          onDelete={() => setDeleteOpen(true)}
+          onMove={onMove}
+        />
+      </div>
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] tracking-tight text-muted-foreground">
+        <span className="ph-no-capture min-w-0 break-words [overflow-wrap:anywhere]">
+          {card.authorName || messages.cards.item.authorMissing}
+        </span>
+        <span aria-hidden>·</span>
+        <time dateTime={card.createdAt}>{formatDateTime(card.createdAt)}</time>
+      </div>
 
       <EditCardDialog
         card={card}
@@ -72,6 +68,6 @@ export function RetroCardItem({
         onOpenChange={setDeleteOpen}
         onDelete={onDelete}
       />
-    </Card>
+    </article>
   );
 }

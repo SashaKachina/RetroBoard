@@ -27,8 +27,8 @@ test.describe("Таймер ретро", () => {
     });
 
     await allure.step("Запускаем таймер", async () => {
-      await page.getByRole("button", { name: "Start" }).click();
-      await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+      await page.getByRole("button", { name: "Старт" }).click();
+      await expect(page.getByRole("button", { name: "Пауза" })).toBeVisible();
       await expect
         .poll(
           async () =>
@@ -39,8 +39,10 @@ test.describe("Таймер ретро", () => {
     });
 
     await allure.step("Ставим таймер на паузу", async () => {
-      await page.getByRole("button", { name: "Pause" }).click();
-      await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
+      await page.getByRole("button", { name: "Пауза" }).click();
+      await expect(
+        page.getByRole("button", { name: "Продолжить" }),
+      ).toBeVisible();
       await expect
         .poll(
           async () =>
@@ -51,8 +53,8 @@ test.describe("Таймер ретро", () => {
     });
 
     await allure.step("Возобновляем таймер", async () => {
-      await page.getByRole("button", { name: "Resume" }).click();
-      await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+      await page.getByRole("button", { name: "Продолжить" }).click();
+      await expect(page.getByRole("button", { name: "Пауза" })).toBeVisible();
       await expect
         .poll(
           async () =>
@@ -63,8 +65,8 @@ test.describe("Таймер ретро", () => {
     });
 
     await allure.step("Сбрасываем таймер в исходное состояние", async () => {
-      await page.getByRole("button", { name: "Reset" }).click();
-      await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+      await page.getByRole("button", { name: "Сброс" }).click();
+      await expect(page.getByRole("button", { name: "Старт" })).toBeVisible();
       await expect(page.getByTestId("timer-display")).toHaveText("10:00");
       await expect
         .poll(
@@ -157,14 +159,14 @@ test.describe("Таймер ретро", () => {
           await slider.press("ArrowRight");
         }
 
-        await expect(page.getByText("15 min")).toBeVisible();
+        await expect(page.getByText("15 минут")).toBeVisible();
       },
     );
 
     await allure.step(
       "Запускаем таймер с выбранной длительностью",
       async () => {
-        await page.getByRole("button", { name: "Start" }).click();
+        await page.getByRole("button", { name: "Старт" }).click();
         await expect
           .poll(
             async () =>
@@ -180,7 +182,7 @@ test.describe("Таймер ретро", () => {
     await allure.step(
       "Reset возвращает таймер к тем же 15 минутам",
       async () => {
-        await page.getByRole("button", { name: "Reset" }).click();
+        await page.getByRole("button", { name: "Сброс" }).click();
 
         await expect(page.getByTestId("timer-display")).toHaveText("15:00");
         await expect

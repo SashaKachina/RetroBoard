@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { PageShell } from "@/components/layout/page-shell";
 import {
   BoardLoadingState,
   BoardUnavailableState,
@@ -24,7 +25,7 @@ import {
   type ParticipantRole,
 } from "@/features/board/model/types";
 import { normalizeError } from "@/shared/lib/errors";
-import { useOpenFeedbackForm } from "@/features/feedback/hooks/use-open-feedback-form";
+import { formatExportReady, messages } from "@/shared/messages";
 
 type BoardPageProps = {
   boardId: string;
@@ -46,29 +47,13 @@ export function BoardPage({ boardId, role }: BoardPageProps) {
     deleteCard,
     updateTimer,
     updateMusic,
-    ensureFeedbackForm,
     completeRetro,
   } = useBoard(boardId, role);
-  const openFeedbackForm = useOpenFeedbackForm(boardId, ensureFeedbackForm);
 
   const cardsByColumn = React.useMemo(
     () => getCardsByColumn(aggregate?.cards ?? []),
     [aggregate?.cards],
   );
-
-  const handleFeedback = async () => {
-    setBusyAction("feedback");
-    try {
-      await openFeedbackForm();
-    } catch (error) {
-      const normalized = normalizeError(error, "feedback_form");
-      toast.error("Не удалось открыть форму", {
-        description: normalized.safeMessage,
-      });
-    } finally {
-      setBusyAction(null);
-    }
-  };
 
   const handleExport = async (format: ExportFormat) => {
     if (!aggregate) {
@@ -82,11 +67,11 @@ export function BoardPage({ boardId, role }: BoardPageProps) {
       } else {
         await exportBoardAsPng(aggregate, reportRef.current);
       }
-      toast.success(`Экспорт ${format.toUpperCase()} готов`);
+      toast.success(formatExportReady(format));
       await reload(true);
     } catch (error) {
       const normalized = normalizeError(error, "export");
-      toast.error("Экспорт не удался", {
+      toast.error(messages.export.failed, {
         description: normalized.safeMessage,
       });
     } finally {
@@ -100,7 +85,7 @@ export function BoardPage({ boardId, role }: BoardPageProps) {
       await completeRetro();
     } catch (error) {
       const normalized = normalizeError(error, "board");
-      toast.error("Не удалось завершить ретро", {
+      toast.error(messages.board.completeFailed, {
         description: normalized.safeMessage,
       });
     } finally {
@@ -125,17 +110,16 @@ export function BoardPage({ boardId, role }: BoardPageProps) {
   const isBusy = Boolean(busyAction);
 
   return (
-    <main className="min-h-svh bg-background">
+    <main className="relative min-h-svh overflow-x-hidden bg-background">
       <BoardTopBar
         aggregate={aggregate}
         counts={counts}
         isBusy={isBusy}
-        onFeedback={handleFeedback}
         onComplete={handleComplete}
         onExport={handleExport}
       />
 
-      <div className="mx-auto grid max-w-[1500px] gap-5 px-5 py-5">
+      <PageShell size="board" className="grid gap-6 py-6 sm:py-8">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)]">
           <TimerPanel
             timerState={aggregate.board.timerState}
@@ -167,7 +151,7 @@ export function BoardPage({ boardId, role }: BoardPageProps) {
             />
           ))}
         </div>
-      </div>
+      </PageShell>
 
       <div
         className="pointer-events-none fixed -left-[10000px] top-0 opacity-0"

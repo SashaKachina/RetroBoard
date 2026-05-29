@@ -2,7 +2,7 @@ import { AnalyticsEvent } from "@/features/analytics/events";
 import { safeCapture } from "@/features/analytics/safe-capture";
 import { normalizeError } from "@/shared/lib/errors";
 
-type BoardErrorArea = "board" | "timer" | "feedback_form" | "music";
+type BoardErrorArea = "board" | "timer" | "music";
 
 export function captureBoardError(
   error: unknown,

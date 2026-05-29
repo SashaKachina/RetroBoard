@@ -32,9 +32,12 @@ test.describe("Завершение ретро", () => {
     );
 
     await allure.step("Подтверждаем завершение ретро", async () => {
-      await page.getByRole("button", { name: "Complete" }).click();
-      await page.getByRole("button", { name: "Завершить" }).click();
-      await expect(page.getByTestId("board-status")).toHaveText("Completed");
+      await page.getByRole("button", { name: "Завершить" }).first().click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Завершить" })
+        .click();
+      await expect(page.getByTestId("board-status")).toHaveText("Завершено");
       await expect(
         page.getByRole("heading", { name: "Ретро завершено" }),
       ).toBeVisible();
@@ -46,13 +49,10 @@ test.describe("Завершение ретро", () => {
         await expect(page.getByTestId("new-card-text-good")).toBeDisabled();
         await expect(page.getByTestId("add-card-good")).toBeDisabled();
         await expect(
-          page.getByRole("button", { name: "Start" }),
+          page.getByRole("button", { name: "Старт" }),
         ).toBeDisabled();
         await expect(
-          page.getByRole("button", { name: "Complete" }),
-        ).toBeDisabled();
-        await expect(
-          page.getByRole("button", { name: /^Feedback$/ }),
+          page.getByRole("button", { name: "Завершить" }),
         ).toBeDisabled();
       },
     );
@@ -60,9 +60,11 @@ test.describe("Завершение ретро", () => {
     await allure.step(
       "Проверяем, что экспорт и копирование ссылки остаются доступными",
       async () => {
-        await expect(page.getByRole("button", { name: "Link" })).toBeEnabled();
         await expect(
-          page.getByRole("button", { name: "Export" }),
+          page.getByRole("button", { name: "Ссылка" }),
+        ).toBeEnabled();
+        await expect(
+          page.getByRole("button", { name: "Экспорт" }),
         ).toBeEnabled();
       },
     );
@@ -70,8 +72,8 @@ test.describe("Завершение ретро", () => {
     await allure.step("Скачиваем отчет с завершенной доски", async () => {
       const downloadPromise = page.waitForEvent("download");
 
-      await page.getByRole("button", { name: "Export" }).click();
-      await page.getByRole("menuitem", { name: "PDF report" }).click();
+      await page.getByRole("button", { name: "Экспорт" }).click();
+      await page.getByRole("menuitem", { name: "PDF-отчёт" }).click();
 
       const download = await downloadPromise;
       const targetPath = testInfo.outputPath("completed-retro-report.pdf");
@@ -83,7 +85,7 @@ test.describe("Завершение ретро", () => {
       "Открываем завершенную доску по ссылке участника",
       async () => {
         await openBoard(page, board.board.id, "participant");
-        await expect(page.getByTestId("board-status")).toHaveText("Completed");
+        await expect(page.getByTestId("board-status")).toHaveText("Завершено");
         await expect(
           column(page, "good").getByText("Автотест: итоговая карточка"),
         ).toBeVisible();

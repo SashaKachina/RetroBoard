@@ -16,7 +16,6 @@ export type AnalyticsPayloadMap = {
     board_id: string;
     template_type: "qa_retro_default";
     created_from: "web";
-    has_feedback_form: boolean;
   };
   [AnalyticsEvent.RetroBoardOpened]: {
     board_id: string;
@@ -84,21 +83,6 @@ export type AnalyticsPayloadMap = {
     board_id: string;
     export_format: ExportFormat;
   } & SafeErrorPayload;
-  [AnalyticsEvent.FeedbackFormCreated]: {
-    board_id: string;
-    form_id: string;
-  };
-  [AnalyticsEvent.FeedbackFormOpened]: {
-    board_id: string;
-    form_id: string;
-  };
-  [AnalyticsEvent.FeedbackFormSubmitted]: {
-    board_id: string;
-    form_id: string;
-    answers_count: number;
-    average_text_length: number;
-    has_rating: boolean;
-  };
   [AnalyticsEvent.RetroCompleted]: {
     board_id: string;
     duration_minutes: number;
@@ -108,7 +92,6 @@ export type AnalyticsPayloadMap = {
     bad_cards_count: number;
     improvement_cards_count: number;
     exported: boolean;
-    feedback_submissions_count: number;
   };
   [AnalyticsEvent.FrontendError]: {
     area: ErrorArea;

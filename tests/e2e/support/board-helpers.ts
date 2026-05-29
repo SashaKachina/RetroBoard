@@ -1,10 +1,15 @@
-import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import {
+  expect,
+  type APIRequestContext,
+  type Page,
+  type Playwright,
+} from "@playwright/test";
 import { webcrypto } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-type BoardColumn = "good" | "bad" | "improvement";
+export type BoardColumn = "good" | "bad" | "improvement";
 
 type EncryptedPayload = {
   v: 1;
@@ -13,7 +18,7 @@ type EncryptedPayload = {
   ciphertext: string;
 };
 
-type TestBoardAggregate = {
+export type TestBoardAggregate = {
   board: {
     id: string;
     title: string;
@@ -47,10 +52,6 @@ type TestBoardAggregate = {
     text: string;
     authorName?: string;
   }>;
-  feedbackForm?: {
-    id: string;
-  };
-  feedbackSubmissionsCount: number;
   participantsCount: number;
 };
 
@@ -78,8 +79,9 @@ export async function createBoardViaApi(
 export async function getBoardViaApi(
   request: APIRequestContext,
   boardId: string,
+  role: "facilitator" | "participant" | "unknown" = "unknown",
 ) {
-  const response = await request.get(`/api/boards/${boardId}?role=unknown`);
+  const response = await request.get(`/api/boards/${boardId}?role=${role}`);
 
   expect(response.ok()).toBeTruthy();
   return (await response.json()) as TestBoardAggregate;
@@ -137,21 +139,6 @@ export async function encryptedCardPayload(
   };
 }
 
-export async function encryptedFeedbackPayload(
-  boardId: string,
-  input: {
-    answers: {
-      useful?: string;
-      uncomfortable?: string;
-      problems?: string;
-      improvements?: string;
-    };
-    rating?: number;
-  },
-) {
-  return encryptString(JSON.stringify(input), requireStoredBoardKey(boardId));
-}
-
 export async function encryptedPayloadForTest(value = "Autotest payload") {
   return encryptString(value, createBoardKey());
 }
@@ -166,6 +153,140 @@ export function createValidBoardKeyHash() {
 
 export function column(page: Page, boardColumn: BoardColumn) {
   return page.getByTestId(`retro-column-${boardColumn}`);
+}
+
+export async function createParticipantRequestContext(
+  playwright: Playwright,
+  baseURL: string,
+) {
+  return playwright.request.newContext({ baseURL });
+}
+
+export async function joinBoardAsParticipant(
+  participantRequest: APIRequestContext,
+  boardId: string,
+) {
+  const response = await participantRequest.get(
+    `/api/boards/${boardId}?role=participant`,
+  );
+
+  expect(response.ok()).toBeTruthy();
+  return (await response.json()) as TestBoardAggregate;
+}
+
+export async function createCardAsParticipant(
+  participantRequest: APIRequestContext,
+  boardId: string,
+  input: {
+    column: BoardColumn;
+    text: string;
+    authorName?: string;
+  },
+) {
+  return createCardViaApi(participantRequest, boardId, input);
+}
+
+export async function updateCardAsParticipant(
+  participantRequest: APIRequestContext,
+  boardId: string,
+  input: {
+    cardId: string;
+    text: string;
+    authorName?: string;
+  },
+) {
+  const key = requireStoredBoardKey(boardId);
+  const response = await participantRequest.patch(
+    `/api/boards/${boardId}/cards`,
+    {
+      data: {
+        cardId: input.cardId,
+        text: await encryptString(input.text, key),
+        authorName:
+          input.authorName === undefined
+            ? undefined
+            : input.authorName
+              ? await encryptString(input.authorName, key)
+              : null,
+      },
+    },
+  );
+
+  expect(response.ok()).toBeTruthy();
+  return (await response.json()) as {
+    aggregate: TestBoardAggregate;
+  };
+}
+
+export async function moveCardAsParticipant(
+  participantRequest: APIRequestContext,
+  boardId: string,
+  input: {
+    cardId: string;
+    toColumn: BoardColumn;
+  },
+) {
+  const response = await participantRequest.patch(
+    `/api/boards/${boardId}/cards`,
+    {
+      data: {
+        cardId: input.cardId,
+        toColumn: input.toColumn,
+      },
+    },
+  );
+
+  expect(response.ok()).toBeTruthy();
+  return (await response.json()) as {
+    aggregate: TestBoardAggregate;
+  };
+}
+
+export async function deleteCardAsParticipant(
+  participantRequest: APIRequestContext,
+  boardId: string,
+  cardId: string,
+) {
+  const response = await participantRequest.delete(
+    `/api/boards/${boardId}/cards`,
+    {
+      data: { cardId },
+    },
+  );
+
+  expect(response.ok()).toBeTruthy();
+  return (await response.json()) as {
+    aggregate: TestBoardAggregate;
+  };
+}
+
+export async function expectCreateCardRejected(
+  participantRequest: APIRequestContext,
+  boardId: string,
+  expectedMessage = "Завершённое ретро доступно только для чтения.",
+) {
+  const key = requireStoredBoardKey(boardId);
+  const response = await participantRequest.post(
+    `/api/boards/${boardId}/cards`,
+    {
+      data: {
+        column: "good",
+        text: await encryptString("Blocked after completion", key),
+      },
+    },
+  );
+
+  expect(response.status()).toBe(409);
+  const body = (await response.json()) as {
+    error?: { message?: string };
+  };
+  expect(body.error?.message).toBe(expectedMessage);
+}
+
+export async function disposeParticipantContexts(
+  contexts: APIRequestContext[],
+) {
+  await Promise.all(contexts.map((context) => context.dispose()));
 }
 
 export async function addCard(
@@ -186,18 +307,6 @@ export async function addCard(
 
   await targetColumn.getByTestId(`add-card-${boardColumn}`).click();
   await expect(targetColumn.getByText(text)).toBeVisible();
-}
-
-export async function createFeedbackFormViaApi(
-  request: APIRequestContext,
-  boardId: string,
-) {
-  const response = await request.post(`/api/boards/${boardId}/feedback-form`, {
-    data: {},
-  });
-
-  expect(response.status()).toBe(201);
-  return (await response.json()) as TestBoardAggregate;
 }
 
 export function createMusicTrackViaDb(title: string) {

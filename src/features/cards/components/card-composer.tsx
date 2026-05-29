@@ -1,15 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Plus } from "lucide-react";
+import { Plus, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { BoardColumn } from "@/features/board/model/types";
 import { normalizeError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 type CardComposerProps = {
   column: BoardColumn;
@@ -32,7 +31,7 @@ export function CardComposer({
 
   const handleCreate = async () => {
     if (!text.trim()) {
-      toast.error("Добавьте текст карточки");
+      toast.error(messages.cards.composer.emptyError);
       return;
     }
 
@@ -40,10 +39,10 @@ export function CardComposer({
     try {
       await onCreate(column, text, authorName);
       setText("");
-      toast.success("Карточка добавлена");
+      toast.success(messages.cards.composer.addedSuccess);
     } catch (error) {
       const normalized = normalizeError(error, "board");
-      toast.error("Не удалось добавить карточку", {
+      toast.error(messages.cards.composer.addFailed, {
         description: normalized.safeMessage,
       });
     } finally {
@@ -51,42 +50,51 @@ export function CardComposer({
     }
   };
 
+  const isDisabled = disabled || isAdding;
+
   return (
-    <CardContent className="grid gap-3 border-b p-4 pt-4">
-      <div className="grid gap-2">
-        <Label htmlFor={`new-card-${column}`}>Новая карточка</Label>
-        <Textarea
-          id={`new-card-${column}`}
-          data-testid={`new-card-text-${column}`}
-          className="ph-no-capture min-h-24"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Коротко и конкретно"
-          disabled={disabled || isAdding}
-        />
+    <div className="relative z-10 mx-3 mb-3 grid min-w-0 gap-2.5 rounded-2xl border border-border/50 bg-background/60 p-3 sm:mx-4 sm:p-3.5">
+      <Textarea
+        id={`new-card-${column}`}
+        data-testid={`new-card-text-${column}`}
+        maxLength={2000}
+        className="ph-no-capture min-h-[5.5rem] resize-y rounded-none border-0 bg-transparent p-0 text-[14px] leading-6 shadow-none placeholder:whitespace-normal placeholder:break-words focus-visible:ring-0"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        placeholder={messages.cards.composer.textPlaceholder}
+        disabled={isDisabled}
+      />
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+        <div className="relative min-w-0 flex-1">
+          <User
+            aria-hidden
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            id={`new-card-author-${column}`}
+            data-testid={`new-card-author-${column}`}
+            maxLength={80}
+            className="ph-no-capture h-10 rounded-full border-border/60 bg-background pl-9 text-sm"
+            value={authorName}
+            onChange={(event) => setAuthorName(event.target.value)}
+            placeholder={messages.cards.composer.authorPlaceholder}
+            disabled={isDisabled}
+          />
+        </div>
+        <Button
+          type="button"
+          data-testid={`add-card-${column}`}
+          onClick={handleCreate}
+          disabled={isDisabled}
+          size="sm"
+          className="h-10 sm:w-auto"
+        >
+          <Plus className="size-4" />
+          {isAdding
+            ? messages.cards.composer.adding
+            : messages.cards.composer.add}
+        </Button>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`new-card-author-${column}`}>Автор</Label>
-        <Input
-          id={`new-card-author-${column}`}
-          data-testid={`new-card-author-${column}`}
-          className="ph-no-capture"
-          value={authorName}
-          onChange={(event) => setAuthorName(event.target.value)}
-          placeholder="Опционально"
-          disabled={disabled || isAdding}
-        />
-      </div>
-      <Button
-        type="button"
-        variant="secondary"
-        data-testid={`add-card-${column}`}
-        onClick={handleCreate}
-        disabled={disabled || isAdding}
-      >
-        <Plus className="size-4" />
-        {isAdding ? "Добавляем..." : "Добавить"}
-      </Button>
-    </CardContent>
+    </div>
   );
 }

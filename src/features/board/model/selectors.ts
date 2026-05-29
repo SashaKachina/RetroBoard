@@ -57,7 +57,6 @@ export function buildCompletionSummary(aggregate: BoardAggregate) {
     bad_cards_count: counts.bad,
     improvement_cards_count: counts.improvement,
     exported: aggregate.board.exported,
-    feedback_submissions_count: aggregate.feedbackSubmissionsCount,
   };
 }
 

@@ -34,7 +34,7 @@ test.describe("Карточки ретро", () => {
       await addCard(page, "good", goodCard, "QA");
       await addCard(page, "bad", badCard);
       await addCard(page, "improvement", improvementCard, "Lead QA");
-      await expect(page.getByText("3 cards")).toBeVisible();
+      await expect(page.getByText("3 карточки")).toBeVisible();
     });
 
     await allure.step(
@@ -107,7 +107,7 @@ test.describe("Карточки ретро", () => {
       await page.getByRole("button", { name: "Удалить" }).last().click();
 
       await expect(column(page, "bad").getByText(badCard)).not.toBeVisible();
-      await expect(page.getByText("2 cards")).toBeVisible();
+      await expect(page.getByText("2 карточки")).toBeVisible();
     });
 
     await allure.step("Перемещаем карточку в другую колонку", async () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Save, Upload } from "lucide-react";
+import { Music2, Save, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ import {
 } from "@/features/music/model/schemas";
 import type { MusicTrack } from "@/features/music/model/types";
 import { normalizeError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 export function AdminMusicSettings() {
   const [tracks, setTracks] = React.useState<MusicTrack[]>([]);
@@ -37,7 +38,7 @@ export function AdminMusicSettings() {
       );
     } catch (error) {
       const normalized = normalizeError(error, "music");
-      toast.error("Не удалось загрузить музыкальные темы", {
+      toast.error(messages.music.admin.loadFailed, {
         description: normalized.safeMessage,
       });
     } finally {
@@ -54,8 +55,8 @@ export function AdminMusicSettings() {
     const parsedTitle = musicTrackTitleSchema.safeParse(newTitle);
 
     if (!parsedTitle.success || !file || !validateMusicUploadFile(file)) {
-      toast.error("Проверьте название и mp3 файл", {
-        description: "Нужен mp3 до 50MB с типом audio/mpeg.",
+      toast.error(messages.music.admin.uploadInvalid, {
+        description: messages.music.admin.uploadInvalidDescription,
       });
       return;
     }
@@ -74,10 +75,10 @@ export function AdminMusicSettings() {
       setNewTitle("");
       setFile(null);
       event.currentTarget.reset();
-      toast.success("Музыкальная тема загружена");
+      toast.success(messages.music.admin.uploadSuccess);
     } catch (error) {
       const normalized = normalizeError(error, "music");
-      toast.error("Не удалось загрузить mp3", {
+      toast.error(messages.music.admin.uploadFailed, {
         description: normalized.safeMessage,
       });
     } finally {
@@ -89,7 +90,7 @@ export function AdminMusicSettings() {
     const parsedTitle = musicTrackTitleSchema.safeParse(titles[track.id] ?? "");
 
     if (!parsedTitle.success) {
-      toast.error("Название должно быть от 1 до 80 символов");
+      toast.error(messages.music.admin.titleLengthError);
       return;
     }
 
@@ -108,10 +109,10 @@ export function AdminMusicSettings() {
         ...current,
         [updated.id]: updated.title,
       }));
-      toast.success("Название темы сохранено");
+      toast.success(messages.music.admin.renameSuccess);
     } catch (error) {
       const normalized = normalizeError(error, "music");
-      toast.error("Не удалось сохранить название", {
+      toast.error(messages.music.admin.renameFailed, {
         description: normalized.safeMessage,
       });
     } finally {
@@ -120,58 +121,91 @@ export function AdminMusicSettings() {
   };
 
   return (
-    <div className="space-y-6">
-      <form className="grid gap-3" onSubmit={handleUpload}>
-        <div className="grid gap-2">
-          <Label htmlFor="new-music-title">Название музыкальной темы</Label>
-          <Input
-            id="new-music-title"
-            value={newTitle}
-            maxLength={80}
-            onChange={(event) => setNewTitle(event.target.value)}
-            placeholder="Например, Focus flow"
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="new-music-file">MP3 файл</Label>
-          <Input
-            id="new-music-file"
-            type="file"
-            accept="audio/mpeg,.mp3"
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-          />
-        </div>
-        <Button type="submit" disabled={isUploading}>
-          <Upload className="size-4" />
-          {isUploading ? "Загрузка..." : "Загрузить тему"}
-        </Button>
-      </form>
-
-      <div className="space-y-3">
+    <div className="space-y-10">
+      <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-normal">
-            Загруженные темы
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Эти названия будут доступны фасилитатору на доске ретро.
+          <h3 className="text-base font-semibold tracking-tight">
+            {messages.music.admin.uploadSectionTitle}
+          </h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {messages.music.admin.uploadSectionHint}
+          </p>
+        </div>
+        <form className="grid gap-3 sm:grid-cols-2 sm:gap-4" onSubmit={handleUpload}>
+          <div className="grid gap-2">
+            <Label htmlFor="new-music-title">
+              {messages.music.admin.titleLabel}
+            </Label>
+            <Input
+              id="new-music-title"
+              value={newTitle}
+              maxLength={80}
+              onChange={(event) => setNewTitle(event.target.value)}
+              placeholder={messages.music.admin.titlePlaceholder}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="new-music-file">
+              {messages.music.admin.fileLabel}
+            </Label>
+            <Input
+              id="new-music-file"
+              type="file"
+              accept="audio/mpeg,.mp3"
+              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+              className="min-w-0 pt-2.5 file:mr-3 file:max-w-[55%] file:truncate file:rounded-full file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground/80"
+            />
+          </div>
+          <Button
+            type="submit"
+            disabled={isUploading}
+            className="sm:col-span-2 sm:justify-self-start"
+          >
+            <Upload className="size-4" />
+            {isUploading
+              ? messages.music.admin.uploading
+              : messages.music.admin.upload}
+          </Button>
+        </form>
+      </section>
+
+      <section className="space-y-4">
+        <div>
+          <h3 className="text-base font-semibold tracking-tight">
+            {messages.music.admin.listSectionTitle}
+          </h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {messages.music.admin.listSectionHint}
           </p>
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Загрузка...</p>
-        ) : tracks.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Пока нет музыкальных тем.
+            {messages.music.admin.loading}
           </p>
+        ) : tracks.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-muted/20 px-4 py-10 text-center">
+            <span className="inline-flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <Music2 className="size-5" />
+            </span>
+            <p className="text-sm font-medium tracking-tight">
+              {messages.music.admin.emptyTitle}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {messages.music.admin.emptyHint}
+            </p>
+          </div>
         ) : (
-          <div className="grid gap-3">
+          <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/60 bg-card">
             {tracks.map((track) => (
-              <div
+              <li
                 key={track.id}
-                className="grid gap-2 rounded-md border bg-background p-3 sm:grid-cols-[minmax(0,1fr)_auto]"
+                className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:gap-4"
               >
-                <div className="grid gap-1">
-                  <Label htmlFor={`music-title-${track.id}`}>Название</Label>
+                <div className="grid gap-2">
+                  <Label htmlFor={`music-title-${track.id}`}>
+                    {messages.music.admin.itemTitleLabel}
+                  </Label>
                   <Input
                     id={`music-title-${track.id}`}
                     value={titles[track.id] ?? track.title}
@@ -190,18 +224,18 @@ export function AdminMusicSettings() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="self-end"
                   onClick={() => void handleRename(track)}
                   disabled={busyTrackId === track.id}
+                  className="self-end"
                 >
                   <Save className="size-4" />
-                  Сохранить
+                  {messages.common.save}
                 </Button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </section>
     </div>
   );
 }

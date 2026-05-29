@@ -9,6 +9,7 @@ import {
 } from "@/features/board/model/encryption";
 import type { BoardAggregate, RetroCard } from "@/features/board/model/types";
 import { AppError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 const AES_GCM_IV_BYTES = 12;
 const AES_GCM_KEY_BYTES = 32;
@@ -41,11 +42,7 @@ export function requireBoardKeyFromLocation() {
   const key = readBoardKeyFromLocation();
 
   if (!key) {
-    throw new AppError(
-      "Encryption key is missing. Open the board from its private link.",
-      400,
-      "board",
-    );
+    throw new AppError(messages.errors.encryptionKeyMissing, 400, "board");
   }
 
   return key;
@@ -94,11 +91,7 @@ export async function decryptStringWithBoardKey(
 
     return new TextDecoder().decode(decrypted);
   } catch {
-    throw new AppError(
-      "Encrypted board data could not be opened with this link.",
-      400,
-      "board",
-    );
+    throw new AppError(messages.errors.encryptedDataInvalid, 400, "board");
   }
 }
 
@@ -146,17 +139,13 @@ function assertValidBoardKeyString(keyString: string) {
   const bytes = decodeBase64Url(keyString);
 
   if (bytes.byteLength !== AES_GCM_KEY_BYTES) {
-    throw new AppError(
-      "Encryption key is invalid. Open the board from its private link.",
-      400,
-      "board",
-    );
+    throw new AppError(messages.errors.encryptionKeyInvalid, 400, "board");
   }
 }
 
 function getCrypto() {
   if (!globalThis.crypto?.subtle) {
-    throw new AppError("Web Crypto is not available.", 500, "board");
+    throw new AppError(messages.errors.webCryptoUnavailable, 500, "board");
   }
 
   return globalThis.crypto;

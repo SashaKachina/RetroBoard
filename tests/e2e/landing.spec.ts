@@ -20,7 +20,7 @@ test.describe("Создание ретро-доски", () => {
         }),
       ).toBeVisible();
       await expect(
-        page.getByRole("link", { name: "Войти через Telegram" }),
+        page.getByRole("link", { name: "Настройки админа" }),
       ).toBeVisible();
     });
 
@@ -45,8 +45,8 @@ test.describe("Создание ретро-доски", () => {
     await allure.step(
       "Проверяем стартовое состояние доски и таймера",
       async () => {
-        await expect(page.getByTestId("board-status")).toHaveText("Active");
-        await expect(page.getByText("0 cards")).toBeVisible();
+        await expect(page.getByTestId("board-status")).toHaveText("Активно");
+        await expect(page.getByText("0 карточек")).toBeVisible();
         await expect(
           column(page, "good").getByText("Что было хорошо"),
         ).toBeVisible();

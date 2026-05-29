@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import type { RetroCard } from "@/features/board/model/types";
 import { normalizeError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 type DeleteCardDialogProps = {
   card: RetroCard;
@@ -31,10 +32,10 @@ export function DeleteCardDialog({
     try {
       await onDelete(card.id);
       onOpenChange(false);
-      toast.success("Карточка удалена");
+      toast.success(messages.cards.delete.deletedSuccess);
     } catch (error) {
       const normalized = normalizeError(error, "board");
-      toast.error("Не удалось удалить карточку", {
+      toast.error(messages.cards.delete.deleteFailed, {
         description: normalized.safeMessage,
       });
     }
@@ -44,18 +45,18 @@ export function DeleteCardDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Удалить карточку?</AlertDialogTitle>
+          <AlertDialogTitle>{messages.cards.delete.title}</AlertDialogTitle>
           <AlertDialogDescription>
-            Действие нельзя отменить. Текст карточки будет удален с доски.
+            {messages.cards.delete.description}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Отмена</AlertDialogCancel>
+          <AlertDialogCancel>{messages.common.cancel}</AlertDialogCancel>
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             onClick={handleDelete}
           >
-            Удалить
+            {messages.common.delete}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

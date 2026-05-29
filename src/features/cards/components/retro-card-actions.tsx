@@ -21,6 +21,7 @@ import {
   type RetroCard,
 } from "@/features/board/model/types";
 import { normalizeError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 type RetroCardActionsProps = {
   card: RetroCard;
@@ -40,10 +41,10 @@ export function RetroCardActions({
   const handleMove = async (toColumn: BoardColumn) => {
     try {
       await onMove(card.id, toColumn);
-      toast.success("Карточка перемещена");
+      toast.success(messages.cards.actions.movedSuccess);
     } catch (error) {
       const normalized = normalizeError(error, "board");
-      toast.error("Не удалось переместить карточку", {
+      toast.error(messages.cards.actions.moveFailed, {
         description: normalized.safeMessage,
       });
     }
@@ -56,21 +57,23 @@ export function RetroCardActions({
           type="button"
           variant="ghost"
           size="icon"
-          className="size-8 opacity-70 group-hover:opacity-100"
-          aria-label="Действия карточки"
+          className="size-8 shrink-0 rounded-full text-muted-foreground opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:opacity-100 [@media(hover:none)]:opacity-100"
+          aria-label={messages.cards.actions.menuAriaLabel}
           disabled={disabled}
         >
           <MoreHorizontal className="size-4" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Действия</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="min-w-48">
+        <DropdownMenuLabel>{messages.cards.actions.menuLabel}</DropdownMenuLabel>
         <DropdownMenuItem onClick={onEdit}>
           <Pencil className="size-4" />
-          Редактировать
+          {messages.cards.actions.edit}
         </DropdownMenuItem>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Переместить</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>
+            {messages.cards.actions.move}
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             {BOARD_COLUMNS.filter((column) => column !== card.column).map(
               (column) => (
@@ -86,11 +89,11 @@ export function RetroCardActions({
         </DropdownMenuSub>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="text-destructive focus:text-destructive"
+          className="text-destructive focus:bg-destructive/10 focus:text-destructive"
           onClick={onDelete}
         >
           <Trash2 className="size-4" />
-          Удалить
+          {messages.cards.actions.delete}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

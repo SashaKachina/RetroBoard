@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { RetroCard } from "@/features/board/model/types";
 import { normalizeError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 type EditCardDialogProps = {
   card: RetroCard;
@@ -47,7 +48,7 @@ export function EditCardDialog({
 
   const handleUpdate = async () => {
     if (!text.trim()) {
-      toast.error("Карточка не может быть пустой");
+      toast.error(messages.cards.edit.emptyError);
       return;
     }
 
@@ -55,10 +56,10 @@ export function EditCardDialog({
     try {
       await onUpdate(card.id, text, authorName);
       onOpenChange(false);
-      toast.success("Карточка обновлена");
+      toast.success(messages.cards.edit.updatedSuccess);
     } catch (error) {
       const normalized = normalizeError(error, "board");
-      toast.error("Не удалось обновить карточку", {
+      toast.error(messages.cards.edit.updateFailed, {
         description: normalized.safeMessage,
       });
     } finally {
@@ -70,31 +71,37 @@ export function EditCardDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Редактировать карточку</DialogTitle>
+          <DialogTitle>{messages.cards.edit.title}</DialogTitle>
           <DialogDescription>
-            Обновите формулировку без изменения истории ретро.
+            {messages.cards.edit.description}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor={`card-text-${card.id}`}>Текст</Label>
+            <Label htmlFor={`card-text-${card.id}`}>
+              {messages.cards.edit.textLabel}
+            </Label>
             <Textarea
               id={`card-text-${card.id}`}
               data-testid="edit-card-text"
+              maxLength={2000}
               className="ph-no-capture"
               value={text}
               onChange={(event) => setText(event.target.value)}
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor={`card-author-${card.id}`}>Автор</Label>
+            <Label htmlFor={`card-author-${card.id}`}>
+              {messages.cards.edit.authorLabel}
+            </Label>
             <Input
               id={`card-author-${card.id}`}
               data-testid="edit-card-author"
+              maxLength={80}
               className="ph-no-capture"
               value={authorName}
               onChange={(event) => setAuthorName(event.target.value)}
-              placeholder="Не указан"
+              placeholder={messages.cards.edit.authorPlaceholder}
             />
           </div>
         </div>
@@ -104,10 +111,10 @@ export function EditCardDialog({
             variant="outline"
             onClick={() => onOpenChange(false)}
           >
-            Отмена
+            {messages.common.cancel}
           </Button>
           <Button type="button" onClick={handleUpdate} disabled={isSaving}>
-            {isSaving ? "Сохраняем..." : "Сохранить"}
+            {isSaving ? messages.common.saving : messages.common.save}
           </Button>
         </DialogFooter>
       </DialogContent>

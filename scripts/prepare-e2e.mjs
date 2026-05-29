@@ -7,6 +7,7 @@ for (const path of [
   join(root, "data", "e2e"),
   join(root, "allure-results"),
   join(root, "test-results"),
+  join(root, ".next"),
 ]) {
   rmSync(path, { recursive: true, force: true });
 }

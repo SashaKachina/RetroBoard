@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   getTelegramAdminConfig,
+  isAdminOpenAccessEnabled,
   logAdminAuthError,
   type TelegramAdminConfig,
 } from "@/features/admin/server/config";
@@ -113,7 +114,19 @@ export function createAdminLogoutResponse(request: NextRequest) {
   return response;
 }
 
+export function hasAdminAccess(request: NextRequest) {
+  if (isAdminOpenAccessEnabled()) {
+    return true;
+  }
+
+  return Boolean(readAdminSessionFromRequest(request));
+}
+
 export function readAdminSessionFromRequest(request: NextRequest) {
+  if (isAdminOpenAccessEnabled()) {
+    return null;
+  }
+
   try {
     const config = getTelegramAdminConfig();
 

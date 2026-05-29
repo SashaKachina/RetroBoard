@@ -20,10 +20,10 @@ import {
   plaintextBoardTitleSchema,
   plaintextCardAuthorNameSchema,
   plaintextCardTextSchema,
-  plaintextFeedbackResponseSchema,
 } from "@/features/board/model/schemas";
 import { apiRequest } from "@/shared/lib/api";
 import { AppError, type ErrorArea } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 type CardMutationResult = {
   aggregate: BoardAggregate;
@@ -37,7 +37,7 @@ export async function createBoard(input: { title?: string; date?: string }) {
   const key = await generateBoardKeyString();
   const title = parsePlaintext(
     plaintextBoardTitleSchema,
-    input.title ?? "QA Retro",
+    input.title ?? messages.board.defaultTitle,
     "board",
   );
   const aggregate = await apiRequest<BoardAggregate>("/api/boards", {
@@ -225,58 +225,6 @@ export async function updateMusic(
   return decryptBoardAggregate(aggregate, key);
 }
 
-export async function createFeedbackForm(boardId: string) {
-  const key = requireBoardKeyFromLocation();
-  const aggregate = await apiRequest<BoardAggregate>(
-    `/api/boards/${boardId}/feedback-form`,
-    {
-      method: "POST",
-      body: JSON.stringify({}),
-    },
-  );
-
-  return decryptBoardAggregate(aggregate, key);
-}
-
-export async function submitFeedbackResponse(input: {
-  boardId: string;
-  formId: string;
-  answers: {
-    useful?: string;
-    uncomfortable?: string;
-    problems?: string;
-    improvements?: string;
-  };
-  rating?: number;
-}) {
-  const key = requireBoardKeyFromLocation();
-  const response = parsePlaintext(
-    plaintextFeedbackResponseSchema,
-    {
-      answers: input.answers,
-      rating: input.rating,
-    },
-    "feedback_form",
-  );
-
-  return decryptBoardAggregate(
-    await apiRequest<BoardAggregate>(
-      `/api/boards/${input.boardId}/feedback/responses`,
-      {
-        method: "POST",
-        body: JSON.stringify({
-          formId: input.formId,
-          response: await encryptStringWithBoardKey(
-            JSON.stringify(response),
-            key,
-          ),
-        }),
-      },
-    ),
-    key,
-  );
-}
-
 export async function recordExportResult(input: {
   boardId: string;
   format: ExportFormat;
@@ -328,7 +276,7 @@ function parsePlaintext<T>(
   const result = schema.safeParse(value);
 
   if (!result.success) {
-    throw new AppError("Please check the entered data.", 400, area);
+    throw new AppError(messages.errors.validation, 400, area);
   }
 
   return result.data;

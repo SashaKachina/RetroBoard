@@ -6,9 +6,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { ExportFormat } from "@/features/board/model/types";
+import { messages } from "@/shared/messages";
 
 type BoardExportMenuProps = {
   isBusy?: boolean;
@@ -21,17 +23,18 @@ export function BoardExportMenu({ isBusy, onExport }: BoardExportMenuProps) {
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" size="sm" disabled={isBusy}>
           <Download className="size-4" />
-          Export
+          {messages.export.button}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-44">
+        <DropdownMenuLabel>{messages.export.menuLabel}</DropdownMenuLabel>
         <DropdownMenuItem onClick={() => void onExport("pdf")}>
           <FileText className="size-4" />
-          PDF report
+          {messages.export.pdfReport}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => void onExport("png")}>
           <FileImage className="size-4" />
-          PNG report
+          {messages.export.pngReport}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

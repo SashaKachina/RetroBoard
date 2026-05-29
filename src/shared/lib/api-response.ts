@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { AppError, normalizeError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json(data, init);
@@ -12,7 +13,7 @@ export function fail(error: unknown) {
       {
         error: {
           type: "ValidationError",
-          message: "Please check the entered data.",
+          message: messages.errors.validation,
         },
       },
       { status: 400 },

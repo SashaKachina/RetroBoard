@@ -9,7 +9,8 @@ QA Retro Board — компактная SaaS-like доска для ретрос
 - [Архитектура](docs/ARCHITECTURE.md)
 - [Карта модулей](docs/MODULES.md)
 - [Разработка и vibe-coding loop](docs/DEVELOPMENT.md)
-- [Инструкции для агентов](AGENTS.md)
+- [Деплой на прод](docs/DEPLOYMENT.md)
+- [Инструкции для AI-агентов и vibe-coding](AGENTS.md) — карта репозитория, дизайн-система, обязательные tier’ы тестов и протокол triage при падениях
 
 ## Стек
 

@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { readAdminSessionFromRequest } from "@/features/admin/server/auth-flow";
+import { hasAdminAccess } from "@/features/admin/server/auth-flow";
 import { updateMusicTrackSchema } from "@/features/music/model/schemas";
 import { getRetroRepository } from "@/features/storage/repository";
 import { fail, ok } from "@/shared/lib/api-response";
@@ -36,7 +36,7 @@ export async function PATCH(
 }
 
 function requireAdminSession(request: NextRequest) {
-  if (!readAdminSessionFromRequest(request)) {
+  if (!hasAdminAccess(request)) {
     throw new AppError("Admin access is required.", 401, "admin");
   }
 }

@@ -3,15 +3,10 @@ import type {
   BoardColumn,
   BoardSettings,
   BoardStatus,
-  FeedbackField,
-  FeedbackForm,
   RetroCard,
   TimerState,
 } from "@/features/board/model/types";
-import {
-  DEFAULT_FEEDBACK_FIELDS,
-  DEFAULT_TIMER_SECONDS,
-} from "@/features/board/model/types";
+import { DEFAULT_TIMER_SECONDS } from "@/features/board/model/types";
 import {
   DEFAULT_MUSIC_PLAYBACK_STATE,
   type MusicPlaybackState,
@@ -42,15 +37,6 @@ export type CardRow = {
   created_at: string;
   updated_at: string;
   order_index: number;
-};
-
-export type FeedbackFormRow = {
-  id: string;
-  board_id: string;
-  title: string;
-  is_anonymous: number;
-  created_at: string;
-  fields_json: string;
 };
 
 export type CountRow = {
@@ -85,7 +71,6 @@ export function mapBoardRow(row: BoardRow, timerState: TimerState): Board {
     }),
     timerState,
     musicState: parseMusicPlaybackState(row.music_json),
-    feedbackFormId: row.feedback_form_id ?? undefined,
     completedAt: row.completed_at ?? undefined,
     exported: row.exported === 1,
   };
@@ -101,20 +86,6 @@ export function mapCardRow(row: CardRow): RetroCard {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     order: row.order_index,
-  };
-}
-
-export function mapFeedbackFormRow(row: FeedbackFormRow): FeedbackForm {
-  return {
-    id: row.id,
-    boardId: row.board_id,
-    title: row.title,
-    isAnonymous: row.is_anonymous === 1,
-    createdAt: row.created_at,
-    fields: parseJson<FeedbackField[]>(
-      row.fields_json,
-      DEFAULT_FEEDBACK_FIELDS,
-    ),
   };
 }
 

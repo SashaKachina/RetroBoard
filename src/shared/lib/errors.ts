@@ -1,10 +1,11 @@
+import { messages } from "@/shared/messages";
+
 export type ErrorArea =
   | "admin"
   | "board"
   | "timer"
   | "music"
   | "export"
-  | "feedback_form"
   | "storage"
   | "unknown";
 
@@ -14,7 +15,7 @@ type SafeError = {
   safeMessage: string;
 };
 
-const DEFAULT_SAFE_MESSAGE = "Something went wrong. Please try again.";
+const DEFAULT_SAFE_MESSAGE = messages.errors.generic;
 
 export function normalizeError(
   error: unknown,

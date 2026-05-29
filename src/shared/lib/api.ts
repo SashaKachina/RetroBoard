@@ -1,4 +1,9 @@
 import { AppError, normalizeError } from "@/shared/lib/errors";
+import {
+  API_UNAVAILABLE_MESSAGE,
+  isNetworkFetchFailure,
+} from "@/shared/lib/network-error";
+import { messages } from "@/shared/messages";
 
 type ApiErrorResponse = {
   error?: {
@@ -6,6 +11,24 @@ type ApiErrorResponse = {
     type?: string;
   };
 };
+
+type HealthResponse = {
+  ok: boolean;
+  service: string;
+};
+
+export async function checkApiReachable(): Promise<boolean> {
+  try {
+    const health = await apiRequest<HealthResponse>("/api/health", {
+      method: "GET",
+      cache: "no-store",
+    });
+
+    return health.ok === true && health.service === "qa-retro-board";
+  } catch {
+    return false;
+  }
+}
 
 export async function apiRequest<TResponse>(
   input: RequestInfo | URL,
@@ -19,13 +42,23 @@ export async function apiRequest<TResponse>(
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(input, {
-    ...init,
-    headers,
-  });
+  let response: Response;
+
+  try {
+    response = await fetch(input, {
+      ...init,
+      headers,
+    });
+  } catch (error) {
+    if (isNetworkFetchFailure(error)) {
+      throw new AppError(API_UNAVAILABLE_MESSAGE, 503);
+    }
+
+    throw error;
+  }
 
   if (!response.ok) {
-    let safeMessage = "Request failed. Please try again.";
+    let safeMessage: string = messages.errors.requestFailed;
 
     try {
       const body = (await response.json()) as ApiErrorResponse;

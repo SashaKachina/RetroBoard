@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { readAdminSessionFromRequest } from "@/features/admin/server/auth-flow";
+import { hasAdminAccess } from "@/features/admin/server/auth-flow";
 import {
   musicTrackTitleSchema,
   validateMusicUploadFile,
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
 }
 
 function requireAdminSession(request: NextRequest) {
-  if (!readAdminSessionFromRequest(request)) {
+  if (!hasAdminAccess(request)) {
     throw new AppError("Admin access is required.", 401, "admin");
   }
 }

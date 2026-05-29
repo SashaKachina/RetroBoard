@@ -47,12 +47,6 @@ export type UpsertParticipantInput = {
   displayName?: string;
 };
 
-export type CreateFeedbackResponseInput = {
-  boardId: string;
-  formId: string;
-  response: string;
-};
-
 export type RecordExportInput = {
   boardId: string;
   format: ExportFormat;
@@ -102,8 +96,6 @@ export interface RetroRepository {
   };
   updateTimerByAction(input: UpdateTimerByActionInput): BoardAggregate;
   updateMusicByAction(input: UpdateMusicByActionInput): BoardAggregate;
-  upsertFeedbackForm(boardId: string): BoardAggregate;
-  createFeedbackResponse(input: CreateFeedbackResponseInput): BoardAggregate;
   upsertParticipant(input: UpsertParticipantInput): BoardAggregate;
   recordExport(input: RecordExportInput): void;
   listMusicTracks(): MusicTrack[];

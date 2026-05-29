@@ -23,15 +23,6 @@ const encryptedBase64UrlSchema = z
 export const plaintextBoardTitleSchema = z.string().trim().min(1).max(120);
 export const plaintextCardTextSchema = z.string().trim().min(1).max(2000);
 export const plaintextCardAuthorNameSchema = z.string().trim().max(80);
-export const plaintextFeedbackResponseSchema = z.strictObject({
-  answers: z.strictObject({
-    useful: z.string().trim().max(3000).optional(),
-    uncomfortable: z.string().trim().max(3000).optional(),
-    problems: z.string().trim().max(3000).optional(),
-    improvements: z.string().trim().max(3000).optional(),
-  }),
-  rating: z.number().int().min(1).max(5).optional(),
-});
 
 const encryptedPayloadSchema = z
   .strictObject({
@@ -88,11 +79,6 @@ export const timerActionSchema = z.discriminatedUnion("action", [
     action: z.literal("complete"),
   }),
 ]);
-
-export const feedbackResponseSchema = z.strictObject({
-  formId: z.string().min(1),
-  response: encryptedPayloadSchema,
-});
 
 export const boardStatusSchema = z.strictObject({
   status: z.literal("completed"),

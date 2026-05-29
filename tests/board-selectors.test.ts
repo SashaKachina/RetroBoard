@@ -80,7 +80,6 @@ describe("board selectors", () => {
       cards: baseCards,
       musicTracks: [],
       participantsCount: 4,
-      feedbackSubmissionsCount: 2,
     };
 
     assert.deepEqual(buildCompletionSummary(aggregate), {
@@ -92,7 +91,6 @@ describe("board selectors", () => {
       bad_cards_count: 2,
       improvement_cards_count: 0,
       exported: true,
-      feedback_submissions_count: 2,
     });
   });
 });

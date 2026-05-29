@@ -138,6 +138,5 @@ function makeAggregate(title: string): BoardAggregate {
     cards: [],
     musicTracks: [],
     participantsCount: 1,
-    feedbackSubmissionsCount: 0,
   };
 }

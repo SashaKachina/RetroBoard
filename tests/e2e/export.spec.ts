@@ -31,7 +31,7 @@ test.describe("Экспорт отчета", () => {
     });
 
     await allure.step("Скачиваем PDF-отчет и проверяем файл", async () => {
-      const download = await downloadReport(page, "PDF report");
+      const download = await downloadReport(page, "PDF-отчёт");
       await expectDownloadedFileToBeUseful(
         download,
         testInfo.outputPath("retro-report.pdf"),
@@ -39,7 +39,7 @@ test.describe("Экспорт отчета", () => {
     });
 
     await allure.step("Скачиваем PNG-отчет и проверяем файл", async () => {
-      const download = await downloadReport(page, "PNG report");
+      const download = await downloadReport(page, "PNG-отчёт");
       await expectDownloadedFileToBeUseful(
         download,
         testInfo.outputPath("retro-report.png"),
@@ -63,7 +63,7 @@ test.describe("Экспорт отчета", () => {
 async function downloadReport(page: Page, menuItem: string) {
   const downloadPromise = page.waitForEvent("download");
 
-  await page.getByRole("button", { name: "Export" }).click();
+  await page.getByRole("button", { name: "Экспорт" }).click();
   await page.getByRole("menuitem", { name: menuItem }).click();
 
   return downloadPromise;

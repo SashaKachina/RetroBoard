@@ -26,6 +26,18 @@ npm run dev
 
 Приложение открывается на `http://localhost:3000`.
 
+Если dev-сервер остановлен или открыт другой порт, UI в development покажет красный баннер сверху, а действия вроде «Создать ретро» вернут понятный тост вместо «тихого» сбоя.
+
+### Доступ по сети (LAN, Tailscale)
+
+Next.js 16 в dev по умолчанию блокирует запросы с не-localhost origin. `next.config.ts` автоматически добавляет в `allowedDevOrigins` все локальные IPv4 интерфейсов хоста (включая Tailscale `100.x.x.x` и LAN `192.168.x.x`). Если нужно расширить список — задайте `ALLOWED_DEV_ORIGINS` (через запятую) перед `pnpm run dev`:
+
+```bash
+ALLOWED_DEV_ORIGINS=team-laptop.tail-scale.ts.net,192.168.1.42 pnpm run dev
+```
+
+Но даже после этого сама доска по plain HTTP с не-localhost адреса работать не будет: браузер выключает `window.crypto.subtle` в insecure-контексте, а приложение использует Web Crypto для E2EE-шифрования. Открывайте dev по `http://localhost:<port>` или поднимайте HTTPS-туннель (например `caddy reverse-proxy --from <host>.local --to localhost:3000`). UI показывает явный красный баннер, если контекст небезопасный.
+
 ## Быстрый цикл изменения
 
 1. Найдите feature в `docs/MODULES.md`.

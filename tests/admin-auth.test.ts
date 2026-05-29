@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   AdminConfigError,
   getTelegramAdminConfig,
+  isAdminOpenAccessEnabled,
   parseTelegramAdminIds,
 } from "@/features/admin/server/config";
 import {
@@ -27,6 +28,12 @@ const config = {
 };
 
 describe("Telegram admin auth", () => {
+  it("enables open admin access by default and respects ADMIN_OPEN_ACCESS", () => {
+    assert.equal(isAdminOpenAccessEnabled({}), true);
+    assert.equal(isAdminOpenAccessEnabled({ ADMIN_OPEN_ACCESS: "true" }), true);
+    assert.equal(isAdminOpenAccessEnabled({ ADMIN_OPEN_ACCESS: "false" }), false);
+  });
+
   it("parses only numeric Telegram admin ids", () => {
     assert.deepEqual(
       [...parseTelegramAdminIds("123456789, @user, 987654321, abc, 123")],

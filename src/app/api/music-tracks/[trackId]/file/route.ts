@@ -4,6 +4,7 @@ import { getMusicFilePath } from "@/features/music/server/file-storage";
 import { getRetroRepository } from "@/features/storage/repository";
 import { fail } from "@/shared/lib/api-response";
 import { AppError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
 type MusicTrackRouteContext = {
   params: Promise<{
@@ -24,7 +25,7 @@ export async function GET(request: Request, context: MusicTrackRouteContext) {
     const track = getRetroRepository().getMusicTrack(trackId);
 
     if (!track) {
-      throw new AppError("Music track was not found.", 404, "music");
+      throw new AppError(messages.errors.musicTrackNotFound, 404, "music");
     }
 
     const filePath = getMusicFilePath(track.fileName);
@@ -75,7 +76,7 @@ function readMusicFileSize(filePath: string) {
   try {
     return statSync(filePath).size;
   } catch {
-    throw new AppError("Music file was not found.", 404, "music");
+    throw new AppError(messages.errors.musicFileNotFound, 404, "music");
   }
 }
 

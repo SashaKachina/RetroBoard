@@ -2,10 +2,15 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowLeft, LogOut } from "lucide-react";
+import { AppHeader } from "@/components/layout/app-header";
+import { BrandMark } from "@/components/layout/brand-mark";
+import { PageShell } from "@/components/layout/page-shell";
+import { SectionHeading } from "@/components/layout/section-heading";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getTelegramAdminConfig,
+  isAdminOpenAccessEnabled,
   logAdminAuthError,
 } from "@/features/admin/server/config";
 import {
@@ -16,14 +21,16 @@ import {
   type AdminDeniedLogin,
 } from "@/features/admin/server/session";
 import { AdminMusicSettings } from "@/features/music/components/admin-music-settings";
+import { messages } from "@/shared/messages";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  const openAccess = isAdminOpenAccessEnabled();
   const state = await getAdminPageState();
 
   if (state.kind === "settings") {
-    return <AdminSettings />;
+    return <AdminSettings showLogout={!openAccess} />;
   }
 
   if (state.kind === "denied") {
@@ -39,6 +46,10 @@ type AdminPageState =
   | { kind: "redirect" };
 
 async function getAdminPageState(): Promise<AdminPageState> {
+  if (isAdminOpenAccessEnabled()) {
+    return { kind: "settings" };
+  }
+
   const cookieStore = await cookies();
 
   try {
@@ -67,67 +78,80 @@ async function getAdminPageState(): Promise<AdminPageState> {
   return { kind: "redirect" };
 }
 
-function AdminSettings() {
+function AdminShell({
+  children,
+  showLogout,
+}: {
+  children: React.ReactNode;
+  showLogout?: boolean;
+}) {
   return (
-    <main className="min-h-svh bg-background px-6 py-8">
-      <section className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-3xl items-center">
-        <Card className="w-full bg-card/95">
-          <CardHeader>
-            <CardTitle className="text-2xl tracking-normal">
-              Настройки админа
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <AdminMusicSettings />
-            <div className="flex flex-wrap gap-3">
-              <Button asChild variant="outline">
-                <Link href="/">
-                  <ArrowLeft className="size-4" />
-                  Назад
-                </Link>
-              </Button>
+    <main className="min-h-svh bg-background">
+      <AppHeader
+        size="default"
+        actions={
+          <>
+            <Button asChild variant="ghost" size="sm" className="rounded-full">
+              <Link href="/">
+                <ArrowLeft className="size-4" />
+                <span className="hidden sm:inline">{messages.common.back}</span>
+              </Link>
+            </Button>
+            {showLogout ? (
               <form action="/auth/logout" method="post">
-                <Button type="submit" variant="secondary">
+                <Button type="submit" variant="ghost" size="sm" className="rounded-full">
                   <LogOut className="size-4" />
-                  Выйти
+                  <span className="hidden sm:inline">
+                    {messages.common.logout}
+                  </span>
                 </Button>
               </form>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+            ) : null}
+            <ThemeToggle />
+          </>
+        }
+      >
+        <BrandMark size="sm" />
+      </AppHeader>
+
+      <PageShell size="default" className="py-10 sm:py-14">
+        {children}
+      </PageShell>
     </main>
+  );
+}
+
+function AdminSettings({ showLogout }: { showLogout: boolean }) {
+  return (
+    <AdminShell showLogout={showLogout}>
+      <SectionHeading
+        eyebrow={messages.admin.eyebrow}
+        title={messages.admin.settingsTitle}
+        description={messages.admin.settingsDescription}
+        size="lg"
+      />
+      <div className="mt-10 rounded-3xl border border-border/60 bg-card/85 p-6 shadow-soft backdrop-blur sm:p-8">
+        <AdminMusicSettings />
+      </div>
+    </AdminShell>
   );
 }
 
 function AdminDenied({ denied }: { denied: AdminDeniedLogin }) {
   return (
-    <main className="min-h-svh bg-background px-6 py-8">
-      <section className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-2xl items-center">
-        <Card className="w-full bg-card/95">
-          <CardHeader>
-            <CardTitle className="text-2xl tracking-normal">
-              Настройки админа
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div>
-              <p className="text-foreground">
-                Доступ к разделу администратора вам недоступен.
-              </p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Ваш Telegram ID: {denied.telegramId}
-              </p>
-            </div>
-            <Button asChild variant="outline">
-              <Link href="/">
-                <ArrowLeft className="size-4" />
-                Назад
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </section>
-    </main>
+    <AdminShell>
+      <SectionHeading
+        eyebrow={messages.admin.eyebrow}
+        title={messages.admin.deniedTitle}
+        description={messages.admin.deniedDescription}
+        size="lg"
+      />
+      <div className="mt-10 rounded-3xl border border-border/60 bg-card/85 p-6 shadow-soft backdrop-blur sm:p-8">
+        <p className="text-sm text-muted-foreground">
+          {messages.admin.telegramIdLabel}{" "}
+          <span className="font-mono text-foreground">{denied.telegramId}</span>
+        </p>
+      </div>
+    </AdminShell>
   );
 }

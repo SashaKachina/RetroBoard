@@ -29,7 +29,7 @@ test.describe("Приватные ссылки доски", () => {
       await expect(page.getByText("Доска не открылась")).toBeVisible();
       await expect(
         page.getByText(
-          "Encryption key is missing. Open the board from its private link.",
+          "Ключ шифрования не найден. Откройте доску по приватной ссылке.",
         ),
       ).toBeVisible();
     });
@@ -44,7 +44,7 @@ test.describe("Приватные ссылки доски", () => {
         await expect(page.getByText("Доска не открылась")).toBeVisible();
         await expect(
           page.getByText(
-            "Encrypted board data could not be opened with this link.",
+            "Зашифрованные данные доски невозможно расшифровать этой ссылкой.",
           ),
         ).toBeVisible();
       },
@@ -80,7 +80,7 @@ test.describe("Приватные ссылки доски", () => {
         const origin = new URL(page.url()).origin;
         await installClipboardStub(page);
 
-        await page.getByRole("button", { name: "Link" }).click();
+        await page.getByRole("button", { name: "Ссылка" }).click();
         const copiedLink = await page.evaluate(
           () =>
             (

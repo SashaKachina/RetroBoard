@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
@@ -9,26 +10,37 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { messages } from "@/shared/messages";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <TooltipProvider>
+    <TooltipProvider delayDuration={200}>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="icon"
+            className="rounded-full"
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            aria-label="Переключить тему"
+            aria-label={messages.theme.toggleAriaLabel}
           >
-            {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            <Sun className="size-[1.1rem] rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute size-[1.1rem] rotate-90 scale-0 transition-transform duration-300 dark:rotate-0 dark:scale-100" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Переключить тему</TooltipContent>
+        <TooltipContent>
+          {isDark ? messages.theme.light : messages.theme.dark}
+        </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

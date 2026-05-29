@@ -20,8 +20,6 @@ describe("sanitizeAnalyticsProperties", () => {
       text_length: 14,
       old_text_length: 12,
       new_text_length: 18,
-      average_text_length: 22,
-      answers_count: 2,
       error_type: "NetworkError",
     });
 
@@ -31,8 +29,6 @@ describe("sanitizeAnalyticsProperties", () => {
       text_length: 14,
       old_text_length: 12,
       new_text_length: 18,
-      average_text_length: 22,
-      answers_count: 2,
       error_type: "NetworkError",
     });
   });

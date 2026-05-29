@@ -7,9 +7,10 @@ import { buildBoardKeyHash } from "@/features/board/lib/e2ee";
 import { AnalyticsEvent } from "@/features/analytics/events";
 import { safeCapture } from "@/features/analytics/safe-capture";
 import { normalizeError } from "@/shared/lib/errors";
+import { messages } from "@/shared/messages";
 
-export function useCreateBoard(defaultTitle = "QA Retro") {
-  const [title, setTitle] = React.useState(defaultTitle);
+export function useCreateBoard(defaultTitle: string = messages.board.defaultTitle) {
+  const [title, setTitle] = React.useState<string>(defaultTitle);
   const [isCreating, setIsCreating] = React.useState(false);
 
   const createRetroBoard = React.useCallback(async () => {
@@ -25,7 +26,6 @@ export function useCreateBoard(defaultTitle = "QA Retro") {
         board_id: aggregate.board.id,
         template_type: "qa_retro_default",
         created_from: "web",
-        has_feedback_form: Boolean(aggregate.feedbackForm),
       });
 
       window.location.assign(
@@ -33,7 +33,7 @@ export function useCreateBoard(defaultTitle = "QA Retro") {
       );
     } catch (error) {
       const normalized = normalizeError(error, "board");
-      toast.error("Не удалось создать доску", {
+      toast.error(messages.board.createFailed, {
         description: normalized.safeMessage,
       });
       safeCapture(AnalyticsEvent.FrontendError, {

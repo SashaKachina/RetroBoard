@@ -8,6 +8,7 @@ import { buildCompletionSummary } from "@/features/board/model/selectors";
 import type { BoardAggregate } from "@/features/board/model/types";
 import { AnalyticsEvent } from "@/features/analytics/events";
 import { safeCapture } from "@/features/analytics/safe-capture";
+import { messages } from "@/shared/messages";
 
 type UseCompleteRetroMutationInput = {
   boardId: string;
@@ -26,7 +27,7 @@ export function useCompleteRetroMutation({
         AnalyticsEvent.RetroCompleted,
         buildCompletionSummary(nextAggregate),
       );
-      toast.success("Ретро завершено");
+      toast.success(messages.board.completeSuccess);
     } catch (error) {
       captureBoardError(error, boardId, "board");
       throw error;

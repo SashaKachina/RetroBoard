@@ -42,7 +42,7 @@ describe("board E2EE helpers", () => {
       (error) =>
         error instanceof AppError &&
         error.message ===
-          "Encrypted board data could not be opened with this link.",
+          "Зашифрованные данные доски невозможно расшифровать этой ссылкой.",
     );
 
     const encrypted = await encryptStringForStorage("x", key);
@@ -52,7 +52,7 @@ describe("board E2EE helpers", () => {
       (error) =>
         error instanceof AppError &&
         error.message ===
-          "Encrypted board data could not be opened with this link.",
+          "Зашифрованные данные доски невозможно расшифровать этой ссылкой.",
     );
   });
 });

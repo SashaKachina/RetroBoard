@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { BoardStatus } from "@/features/board/model/types";
+import { messages } from "@/shared/messages";
 
 type CompleteRetroButtonProps = {
   status: BoardStatus;
@@ -41,7 +42,7 @@ export function CompleteRetroButton({
       <AlertDialogTrigger asChild>
         <Button
           type="button"
-          variant={isCompleted ? "secondary" : "default"}
+          variant={isCompleted ? "secondary" : "outline"}
           size="sm"
           disabled={isBusy || isCompleted}
         >
@@ -50,21 +51,22 @@ export function CompleteRetroButton({
           ) : (
             <Power className="size-4" />
           )}
-          Complete
+          {messages.board.complete}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Завершить ретро?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {messages.board.completeConfirmTitle}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Доска останется доступной по ссылке и в отчете, но статус сменится
-            на completed.
+            {messages.board.completeConfirmDescription}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Отмена</AlertDialogCancel>
+          <AlertDialogCancel>{messages.common.cancel}</AlertDialogCancel>
           <AlertDialogAction onClick={(event) => void handleComplete(event)}>
-            Завершить
+            {messages.board.completeConfirmAction}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

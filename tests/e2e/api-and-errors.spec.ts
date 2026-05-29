@@ -8,10 +8,8 @@ import * as allure from "allure-js-commons";
 import {
   createCardViaApi,
   createBoardViaApi,
-  createFeedbackFormViaApi,
   createValidBoardKeyHash,
   encryptedCardPayload,
-  encryptedFeedbackPayload,
   encryptedPayloadForTest,
   getBoardKeyHash,
   getBoardViaApi,
@@ -37,14 +35,14 @@ test.describe("Ошибки и API-валидация", () => {
 
     await allure.step("Проверяем безопасное сообщение об ошибке", async () => {
       await expect(page.getByText("Доска не открылась")).toBeVisible();
-      await expect(page.getByText("Board was not found.")).toBeVisible();
+      await expect(page.getByText("Доска не найдена.")).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Повторить" }),
       ).toBeVisible();
     });
   });
 
-  test("API отклоняет невалидные данные доски, карточек, таймера, feedback и экспорта", async ({
+  test("API отклоняет невалидные данные доски, карточек, таймера и экспорта", async ({
     request,
   }) => {
     await allure.epic("Релизная стабильность");
@@ -52,7 +50,7 @@ test.describe("Ошибки и API-валидация", () => {
     await allure.story("Защита бизнес-контрактов");
     await allure.suite("E2E: ошибки и API");
     await allure.description(
-      "Проверяем, что сервер не принимает пустые карточки, некорректный таймер и недопустимую оценку feedback.",
+      "Проверяем, что сервер не принимает пустые карточки и некорректный таймер.",
     );
 
     const board = await createBoardViaApi(request, "API validation QA Retro");
@@ -152,52 +150,6 @@ test.describe("Ошибки и API-валидация", () => {
       },
     );
 
-    await allure.step(
-      "Проверяем запрет недопустимой оценки feedback",
-      async () => {
-        const withForm = await createFeedbackFormViaApi(
-          request,
-          board.board.id,
-        );
-        for (const data of [
-          {
-            data: {
-              formId: withForm.feedbackForm?.id,
-              answers: {},
-              rating: 6,
-            },
-          },
-          {
-            data: {
-              formId: "",
-              response: await encryptedFeedbackPayload(board.board.id, {
-                answers: {},
-              }),
-            },
-          },
-          {
-            data: {
-              formId: withForm.feedbackForm?.id,
-              response: {
-                v: 1,
-                alg: "AES-GCM-256",
-                iv: "not base64",
-                ciphertext: "abc",
-              },
-            },
-          },
-        ]) {
-          const response = await request.post(
-            `/api/boards/${board.board.id}/feedback/responses`,
-            data,
-          );
-
-          expect(response.status()).toBe(400);
-          await expectValidationMessage(response);
-        }
-      },
-    );
-
     await allure.step("Проверяем запрет невалидного экспорта", async () => {
       for (const data of [
         {
@@ -254,10 +206,6 @@ test.describe("Ошибки и API-валидация", () => {
           { method: "PATCH", url: `/api/boards/${board.board.id}/cards` },
           { method: "DELETE", url: `/api/boards/${board.board.id}/cards` },
           { method: "PATCH", url: `/api/boards/${board.board.id}/timer` },
-          {
-            method: "POST",
-            url: `/api/boards/${board.board.id}/feedback/responses`,
-          },
           { method: "POST", url: `/api/boards/${board.board.id}/exports` },
         ]) {
           const response = await malformedJsonRequest(
@@ -273,18 +221,15 @@ test.describe("Ошибки и API-валидация", () => {
     );
 
     await allure.step(
-      "Отсутствующие доски, карточки и формы дают безопасные 404",
+      "Отсутствующие доски и карточки дают безопасные 404",
       async () => {
         const encryptedText = await encryptedPayloadForTest("Missing entity");
-        const encryptedFeedback = await encryptedPayloadForTest(
-          JSON.stringify({ answers: { useful: "Missing entity" } }),
-        );
         const responses = [
           {
             response: await request.get(
               `/api/boards/${missingBoardId}?role=unknown`,
             ),
-            message: "Board was not found.",
+            message: "Доска не найдена.",
           },
           {
             response: await request.patch(`/api/boards/${missingBoardId}`, {
@@ -292,7 +237,7 @@ test.describe("Ошибки и API-валидация", () => {
                 status: "completed",
               },
             }),
-            message: "Board was not found.",
+            message: "Доска не найдена.",
           },
           {
             response: await request.post(
@@ -304,7 +249,7 @@ test.describe("Ошибки и API-валидация", () => {
                 },
               },
             ),
-            message: "Board was not found.",
+            message: "Доска не найдена.",
           },
           {
             response: await request.patch(
@@ -316,7 +261,7 @@ test.describe("Ошибки и API-валидация", () => {
                 },
               },
             ),
-            message: "Card was not found.",
+            message: "Карточка не найдена.",
           },
           {
             response: await request.delete(
@@ -327,7 +272,7 @@ test.describe("Ошибки и API-валидация", () => {
                 },
               },
             ),
-            message: "Card was not found.",
+            message: "Карточка не найдена.",
           },
           {
             response: await request.patch(
@@ -339,28 +284,7 @@ test.describe("Ошибки и API-валидация", () => {
                 },
               },
             ),
-            message: "Board was not found.",
-          },
-          {
-            response: await request.post(
-              `/api/boards/${missingBoardId}/feedback-form`,
-              {
-                data: {},
-              },
-            ),
-            message: "Board was not found.",
-          },
-          {
-            response: await request.post(
-              `/api/boards/${missingBoardId}/feedback/responses`,
-              {
-                data: {
-                  formId: "form_missing",
-                  response: encryptedFeedback,
-                },
-              },
-            ),
-            message: "Board was not found.",
+            message: "Доска не найдена.",
           },
           {
             response: await request.post(
@@ -372,7 +296,7 @@ test.describe("Ошибки и API-валидация", () => {
                 },
               },
             ),
-            message: "Board was not found.",
+            message: "Доска не найдена.",
           },
         ];
 
@@ -384,7 +308,7 @@ test.describe("Ошибки и API-валидация", () => {
     );
   });
 
-  test("raw API responses keep board, card, author and feedback content encrypted", async ({
+  test("raw API responses keep board, card and author content encrypted", async ({
     request,
   }) => {
     await allure.epic("Релизная стабильность");
@@ -392,14 +316,13 @@ test.describe("Ошибки и API-валидация", () => {
     await allure.story("Raw API не раскрывает пользовательский контент");
     await allure.suite("E2E: ошибки и API");
     await allure.description(
-      "Проверяем, что серверные ответы API не содержат plaintext title, card text, author или feedback answer.",
+      "Проверяем, что серверные ответы API не содержат plaintext title, card text или author.",
     );
 
     const plaintext = {
       title: "Plain API Title",
       card: "Plain API Card",
       author: "Plain API Author",
-      feedback: "Plain API Feedback",
     };
     const board = await createBoardViaApi(request, plaintext.title);
     await createCardViaApi(request, board.board.id, {
@@ -407,24 +330,6 @@ test.describe("Ошибки и API-валидация", () => {
       text: plaintext.card,
       authorName: plaintext.author,
     });
-    const withForm = await createFeedbackFormViaApi(request, board.board.id);
-
-    const feedbackResponse = await request.post(
-      `/api/boards/${board.board.id}/feedback/responses`,
-      {
-        data: {
-          formId: withForm.feedbackForm?.id,
-          response: await encryptedFeedbackPayload(board.board.id, {
-            answers: {
-              useful: plaintext.feedback,
-            },
-            rating: 5,
-          }),
-        },
-      },
-    );
-
-    expect(feedbackResponse.status()).toBe(201);
 
     const rawPayload = JSON.stringify(
       await getBoardViaApi(request, board.board.id),
@@ -453,8 +358,6 @@ test.describe("Ошибки и API-валидация", () => {
       text: beforeCompletionCardText,
     });
     const cardId = withCard.cards[0].id as string;
-    const withForm = await createFeedbackFormViaApi(request, board.board.id);
-    const formId = withForm.feedbackForm?.id;
 
     await allure.step("Завершаем доску через API", async () => {
       const completeResponse = await request.patch(
@@ -482,11 +385,12 @@ test.describe("Ошибки и API-валидация", () => {
           await request.patch(`/api/boards/${board.board.id}/cards`, {
             data: {
               cardId,
-              text: await encryptedFeedbackPayload(board.board.id, {
-                answers: {
-                  useful: "Редактирование после завершения",
-                },
-              }),
+              text: (
+                await encryptedCardPayload(board.board.id, {
+                  column: "good",
+                  text: "Редактирование после завершения",
+                })
+              ).text,
             },
           }),
           await request.patch(`/api/boards/${board.board.id}/cards`, {
@@ -506,28 +410,14 @@ test.describe("Ошибки и API-валидация", () => {
               durationSeconds: 60,
             },
           }),
-          await request.post(`/api/boards/${board.board.id}/feedback-form`, {
-            data: {},
-          }),
-          await request.post(
-            `/api/boards/${board.board.id}/feedback/responses`,
-            {
-              data: {
-                formId,
-                response: await encryptedFeedbackPayload(board.board.id, {
-                  answers: {
-                    useful: "Ответ после завершения",
-                  },
-                  rating: 5,
-                }),
-              },
-            },
-          ),
         ];
 
         for (const response of responses) {
           expect(response.status()).toBe(409);
-          await expectErrorMessage(response, "Completed retro is read-only.");
+          await expectErrorMessage(
+            response,
+            "Завершённое ретро доступно только для чтения.",
+          );
         }
       },
     );
@@ -553,7 +443,6 @@ test.describe("Ошибки и API-валидация", () => {
         expect(aggregate.cards).toHaveLength(1);
         expect(aggregate.cards[0].text).not.toContain(beforeCompletionCardText);
         expect(aggregate.cards[0].column).toBe("good");
-        expect(aggregate.feedbackSubmissionsCount).toBe(0);
       },
     );
   });
@@ -581,7 +470,7 @@ test.describe("Ошибки и API-валидация", () => {
       async () => {
         await page.goto(participantUrl);
         await expect(page.getByTestId("board-status")).toBeVisible();
-        await expect(page.getByText("1 participants")).toBeVisible();
+        await expect(page.getByText("1 участник")).toBeVisible();
       },
     );
 
@@ -590,7 +479,7 @@ test.describe("Ошибки и API-валидация", () => {
       async () => {
         await page.reload();
         await expect(page.getByTestId("board-status")).toBeVisible();
-        await expect(page.getByText("1 participants")).toBeVisible();
+        await expect(page.getByText("1 участник")).toBeVisible();
       },
     );
 
@@ -602,7 +491,7 @@ test.describe("Ошибки и API-валидация", () => {
       try {
         await secondPage.goto(participantUrl);
         await expect(secondPage.getByTestId("board-status")).toBeVisible();
-        await expect(secondPage.getByText("2 participants")).toBeVisible();
+        await expect(secondPage.getByText("2 участника")).toBeVisible();
       } finally {
         await secondContext.close();
       }
@@ -611,7 +500,7 @@ test.describe("Ошибки и API-валидация", () => {
 });
 
 async function expectValidationMessage(response: APIResponse) {
-  await expectErrorMessage(response, "Please check the entered data.");
+  await expectErrorMessage(response, "Проверьте введённые данные.");
 }
 
 async function malformedJsonRequest(

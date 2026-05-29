@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -23,14 +23,16 @@ export async function resolve(specifier, context, nextResolve) {
 
 function resolveExisting(basePath) {
   const candidates = [
-    basePath,
     `${basePath}.ts`,
     `${basePath}.tsx`,
     `${basePath}.js`,
     `${basePath}.jsx`,
     `${basePath}/index.ts`,
     `${basePath}/index.tsx`,
+    basePath,
   ];
 
-  return candidates.find((candidate) => existsSync(candidate));
+  return candidates.find(
+    (candidate) => existsSync(candidate) && statSync(candidate).isFile(),
+  );
 }

@@ -193,23 +193,6 @@ describe("SqliteRetroRepository", () => {
     );
   });
 
-  it("stores feedback responses separately from cards", () => {
-    const repository = new SqliteRetroRepository();
-    const created = repository.createBoard({ title: encryptedValue() });
-    const withForm = repository.upsertFeedbackForm(created.board.id);
-
-    assert.ok(withForm.feedbackForm);
-
-    const withResponse = repository.createFeedbackResponse({
-      boardId: created.board.id,
-      formId: withForm.feedbackForm?.id ?? "",
-      response: encryptedValue(),
-    });
-
-    assert.equal(withResponse.cards.length, 0);
-    assert.equal(withResponse.feedbackSubmissionsCount, 1);
-  });
-
   it("does not persist sensitive plaintext in SQLite rows", async () => {
     const repository = new SqliteRetroRepository();
     const key = await generateBoardKeyString();
@@ -217,7 +200,6 @@ describe("SqliteRetroRepository", () => {
       title: "Plaintext board title",
       card: "Plaintext card text",
       author: "Plaintext author",
-      feedback: "Plaintext feedback answer",
     };
     const created = repository.createBoard({
       title: await encryptStringForStorage(plaintext.title, key),
@@ -229,13 +211,6 @@ describe("SqliteRetroRepository", () => {
       text: await encryptStringForStorage(plaintext.card, key),
       authorName: await encryptStringForStorage(plaintext.author, key),
     });
-    const withForm = repository.upsertFeedbackForm(boardId);
-
-    repository.createFeedbackResponse({
-      boardId,
-      formId: withForm.feedbackForm?.id ?? "",
-      response: await encryptStringForStorage(plaintext.feedback, key),
-    });
 
     const boardRow = getDatabase()
       .prepare("SELECT title FROM boards WHERE id = ?")
@@ -245,19 +220,10 @@ describe("SqliteRetroRepository", () => {
       .get(withCard.cards[0].id) as
       | { text: string; author_name: string | null }
       | undefined;
-    const responseRow = getDatabase()
-      .prepare(
-        "SELECT answers_json, rating FROM feedback_responses WHERE board_id = ?",
-      )
-      .get(boardId) as
-      | { answers_json: string; rating: number | null }
-      | undefined;
     const stored = [
       boardRow?.title,
       cardRow?.text,
       cardRow?.author_name,
-      responseRow?.answers_json,
-      responseRow?.rating?.toString(),
     ]
       .filter(Boolean)
       .join("\n");
@@ -265,7 +231,6 @@ describe("SqliteRetroRepository", () => {
     for (const value of Object.values(plaintext)) {
       assert.equal(stored.includes(value), false);
     }
-    assert.equal(responseRow?.rating, null);
   });
 
   it("rejects legacy plaintext rows instead of returning them", () => {
@@ -304,30 +269,7 @@ describe("SqliteRetroRepository", () => {
       (error) =>
         error instanceof AppError &&
         error.status === 500 &&
-        error.message === "Encrypted board data is invalid.",
-    );
-  });
-
-  it("keeps feedback form creation idempotent and rejects mismatched form ids", () => {
-    const repository = new SqliteRetroRepository();
-    const created = repository.createBoard({ title: encryptedValue() });
-    const first = repository.upsertFeedbackForm(created.board.id);
-    const second = repository.upsertFeedbackForm(created.board.id);
-
-    assert.ok(first.feedbackForm);
-    assert.equal(second.feedbackForm?.id, first.feedbackForm?.id);
-
-    assert.throws(
-      () =>
-        repository.createFeedbackResponse({
-          boardId: created.board.id,
-          formId: "form_from_another_board",
-          response: encryptedValue(),
-        }),
-      (error) =>
-        error instanceof AppError &&
-        error.status === 404 &&
-        error.message === "Feedback form was not found.",
+        error.message === "Зашифрованные данные доски повреждены.",
     );
   });
 
@@ -601,7 +543,7 @@ describe("SqliteRetroRepository", () => {
       (error) =>
         error instanceof AppError &&
         error.status === 404 &&
-        error.message === "Music track was not found.",
+        error.message === "Музыкальная тема не найдена.",
     );
   });
 
@@ -669,7 +611,7 @@ describe("SqliteRetroRepository", () => {
       (error) =>
         error instanceof AppError &&
         error.status === 404 &&
-        error.message === "Board was not found.",
+        error.message === "Доска не найдена.",
     );
   });
 
@@ -705,8 +647,6 @@ describe("SqliteRetroRepository", () => {
       text: cardText,
     });
     const cardId = withCard.cards[0].id;
-    const withForm = repository.upsertFeedbackForm(boardId);
-    const formId = withForm.feedbackForm?.id ?? "";
     const track = repository.createMusicTrack({
       title: "Read-only track",
       fileName: "read-only.mp3",
@@ -748,13 +688,6 @@ describe("SqliteRetroRepository", () => {
           action: "play",
           trackId: track.id,
         }),
-      () => repository.upsertFeedbackForm(boardId),
-      () =>
-        repository.createFeedbackResponse({
-          boardId,
-          formId,
-          response: encryptedValue(),
-        }),
     ];
 
     for (const operation of readOnlyOperations) {
@@ -765,7 +698,6 @@ describe("SqliteRetroRepository", () => {
     assert.equal(aggregate?.cards.length, 1);
     assert.equal(aggregate?.cards[0].text, cardText);
     assert.equal(aggregate?.cards[0].column, "good");
-    assert.equal(aggregate?.feedbackSubmissionsCount, 0);
     assert.equal(aggregate?.board.status, "completed");
   });
 });
@@ -774,7 +706,7 @@ function isReadOnlyError(error: unknown) {
   return (
     error instanceof AppError &&
     error.status === 409 &&
-    error.message === "Completed retro is read-only."
+    error.message === "Завершённое ретро доступно только для чтения."
   );
 }
 

@@ -76,6 +76,23 @@ export function getTelegramAdminConfig(
   };
 }
 
+/** Temporary: admin UI and APIs are open while Telegram login is hidden. */
+export function isAdminOpenAccessEnabled(
+  env: EnvSource = process.env,
+): boolean {
+  const raw = env.ADMIN_OPEN_ACCESS?.trim().toLowerCase();
+
+  if (raw === "false" || raw === "0" || raw === "no") {
+    return false;
+  }
+
+  if (raw === "true" || raw === "1" || raw === "yes") {
+    return true;
+  }
+
+  return true;
+}
+
 export function parseTelegramAdminIds(value: string | undefined) {
   const ids = new Set<string>();
 
